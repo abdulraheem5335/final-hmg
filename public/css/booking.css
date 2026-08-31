@@ -1,0 +1,37 @@
+/* Booking page styles — Grooming Green (white + logo green), inherits from style.css */
+/* This file only adds booking-specific overrides. */
+
+/* Option card radio/checkbox accent */
+.option-card input[type="radio"],
+.option-card input[type="checkbox"] {
+  accent-color: var(--hmg-gold);
+}
+
+/* Booking page hero section */
+.booking-hero {
+  padding: calc(var(--nav-h) + 60px) 0 48px;
+  border-bottom: 1px solid var(--hmg-line-on-dark);
+}
+.booking-hero h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: var(--hmg-ink);
+}
+.booking-hero p { color: var(--hmg-ink-dim); margin-top: 10px; max-width: 480px; }
+
+.link-btn {
+  background: none; border: none; padding: 0; margin-top: 16px;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em;
+  color: var(--hmg-gold); cursor: pointer;
+}
+.link-btn:hover { color: var(--hmg-gold-soft); text-decoration: underline; }
+
+.lookup-panel {
+  border: 1px solid var(--hmg-line-on-dark); border-radius: 12px;
+  padding: 24px; margin: 24px 0 8px; max-width: 640px;
+}
+.lookup-panel h4 { font-family: var(--font-display); margin: 0 0 14px; }
+.lookup-panel__row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+.lookup-panel__row .form-group { flex: 1 1 200px; margin-bottom: 0; }
+.lookup-panel [data-lookup-result] { margin-top: 18px; position: static; }

@@ -1,0 +1,52 @@
+# Render Blueprint — deploy with "New +" -> "Blueprint" in the Render dashboard,
+# pointing it at this repo. Free web service, $0/month.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: hmg-by-salman
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Paste your MongoDB Atlas connection string (mongodb+srv://...) here when prompted.
+      - key: MONGODB_URI
+        sync: false
+      # Auto-generated securely by Render — you never have to invent these yourself.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_EXPIRY
+        value: 15m
+      - key: JWT_REFRESH_EXPIRY
+        value: 7d
+      - key: BCRYPT_SALT_ROUNDS
+        value: "12"
+      # Set both of these to your live Render URL, e.g. https://hmg-by-salman.onrender.com
+      - key: SITE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: WHATSAPP_NUMBER
+        sync: false
+      - key: TZ_NAME
+        value: Asia/Karachi
+      - key: CURRENCY
+        value: PKR
+      - key: SEED_ADMIN_EMAIL
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: SEED_BRANCH_ADMIN_PASSWORD
+        sync: false
+      # Optional - leave blank in Render if you don't use Cloudinary
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false

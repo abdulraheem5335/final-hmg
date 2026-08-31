@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Settings — HMG Admin</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body data-page-title="Settings">
+
+<div class="admin-shell">
+  <aside class="sidebar" id="admin-sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="admin-topbar"></div>
+    <main class="content" style="max-width:760px;">
+
+      <div class="alert alert--success" data-save-success style="display:none;">Settings saved.</div>
+      <div class="alert alert--error" data-save-error style="display:none;"></div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>Business Information</h3></div>
+        <div class="panel__body">
+          <div class="form-row">
+            <div class="field"><label>Business Name</label><input type="text" data-field-businessname /></div>
+            <div class="field"><label>Currency</label><input type="text" data-field-currency /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Phone</label><input type="text" data-field-phone placeholder="03001234567" /></div>
+            <div class="field"><label>WhatsApp Number</label><input type="text" data-field-whatsapp placeholder="923001234567" /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Email</label><input type="email" data-field-email /></div>
+            <div class="field"><label>Instagram URL</label><input type="text" data-field-instagram placeholder="https://instagram.com/…" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>Booking Rules</h3></div>
+        <div class="panel__body">
+          <div class="form-row">
+            <div class="field"><label>Minimum Notice (minutes)</label><input type="number" data-field-minnotice /></div>
+            <div class="field"><label>Max Advance Booking (days)</label><input type="number" data-field-maxadvance /></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label>Slot Interval (minutes)</label><input type="number" data-field-slotinterval /></div>
+            <div class="field"><label>Buffer Between Bookings (minutes)</label><input type="number" data-field-buffer /></div>
+          </div>
+          <div class="field"><label>Cancellation Policy</label><textarea data-field-cancelpolicy></textarea></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>Homepage Content</h3></div>
+        <div class="panel__body">
+          <div class="field" style="margin-bottom:16px;"><label>Hero Headline</label><textarea data-field-hero-headline></textarea></div>
+          <div class="field" style="margin-bottom:16px;"><label>Hero Description</label><textarea data-field-hero-description></textarea></div>
+          <div class="form-row">
+            <div class="field"><label>Primary Button Label</label><input type="text" data-field-hero-cta1 /></div>
+            <div class="field"><label>Secondary Button Label</label><input type="text" data-field-hero-cta2 /></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn--primary" data-save-settings>Save Settings</button>
+
+    </main>
+  </div>
+</div>
+
+<script type="module" src="js/admin-common.js"></script>
+<script type="module" src="js/pages/settings.js"></script>
+</body>
+</html>

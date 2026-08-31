@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reviews — HMG Admin</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body data-page-title="Reviews">
+
+<div class="admin-shell">
+  <aside class="sidebar" id="admin-sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="admin-topbar"></div>
+    <main class="content">
+
+      <div class="alert" style="background:var(--a-info-bg); color:var(--a-info);">
+        Only add reviews your customers have actually given you. Reviews are only ever entered manually here — HMG never generates or fabricates reviews.
+      </div>
+
+      <div class="panel">
+        <div class="panel__head">
+          <h3>Reviews</h3>
+          <button class="btn btn--primary btn--sm" data-add-review>+ Add Review</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Customer</th><th>Rating</th><th>Review</th><th>Date</th><th>Status</th><th></th></tr></thead>
+            <tbody data-reviews-body><tr><td colspan="6">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div class="modal-overlay" data-review-modal>
+  <div class="modal">
+    <div class="modal__head">
+      <h3 data-modal-title>Add Review</h3>
+      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+    </div>
+    <div class="modal__body">
+      <div class="alert alert--error" data-form-error style="display:none;"></div>
+      <form data-review-form>
+        <input type="hidden" data-field-id />
+        <div class="form-row">
+          <div class="field"><label>Customer Name</label><input type="text" data-field-name required /><p class="field-error"></p></div>
+          <div class="field"><label>Rating</label>
+            <select data-field-rating><option value="5">5 ★★★★★</option><option value="4">4 ★★★★</option><option value="3">3 ★★★</option><option value="2">2 ★★</option><option value="1">1 ★</option></select>
+          </div>
+        </div>
+        <div class="form-row form-row--1">
+          <div class="field"><label>Review Text</label><textarea data-field-text required></textarea><p class="field-error"></p></div>
+        </div>
+        <label class="field-check"><input type="checkbox" data-field-approved /> Approved (visible on the public site)</label>
+      </form>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--outline" data-modal-close>Cancel</button>
+      <button class="btn btn--primary" data-save-review>Save Review</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/admin-common.js"></script>
+<script type="module" src="js/pages/reviews.js"></script>
+</body>
+</html>

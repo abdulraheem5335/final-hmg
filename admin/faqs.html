@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FAQs — HMG Admin</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body data-page-title="FAQs">
+
+<div class="admin-shell">
+  <aside class="sidebar" id="admin-sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="admin-topbar"></div>
+    <main class="content">
+
+      <div class="panel">
+        <div class="panel__head">
+          <h3>FAQs</h3>
+          <button class="btn btn--primary btn--sm" data-add-faq>+ Add FAQ</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Order</th><th>Question</th><th>Status</th><th></th></tr></thead>
+            <tbody data-faqs-body><tr><td colspan="4">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div class="modal-overlay" data-faq-modal>
+  <div class="modal">
+    <div class="modal__head">
+      <h3 data-modal-title>Add FAQ</h3>
+      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+    </div>
+    <div class="modal__body">
+      <div class="alert alert--error" data-form-error style="display:none;"></div>
+      <form data-faq-form>
+        <input type="hidden" data-field-id />
+        <div class="form-row form-row--1">
+          <div class="field"><label>Question</label><input type="text" data-field-question required /><p class="field-error"></p></div>
+        </div>
+        <div class="form-row form-row--1">
+          <div class="field"><label>Answer</label><textarea data-field-answer required></textarea><p class="field-error"></p></div>
+        </div>
+        <div class="form-row">
+          <div class="field"><label>Order</label><input type="number" data-field-order value="0" /></div>
+          <div class="field" style="display:flex; align-items:flex-end;"><label class="field-check"><input type="checkbox" data-field-active checked /> Active</label></div>
+        </div>
+      </form>
+    </div>
+    <div class="modal__foot">
+      <button class="btn btn--outline" data-modal-close>Cancel</button>
+      <button class="btn btn--primary" data-save-faq>Save FAQ</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/admin-common.js"></script>
+<script type="module" src="js/pages/faqs.js"></script>
+</body>
+</html>

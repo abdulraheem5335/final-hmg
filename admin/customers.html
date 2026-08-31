@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Customers — HMG Admin</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="stylesheet" href="css/admin.css" />
+</head>
+<body data-page-title="Customers">
+
+<div class="admin-shell">
+  <aside class="sidebar" id="admin-sidebar"></aside>
+  <div class="main">
+    <div class="topbar" id="admin-topbar"></div>
+    <main class="content">
+
+      <div class="panel">
+        <div class="panel__head">
+          <h3>Customers</h3>
+        </div>
+        <div class="panel__body" style="padding-bottom:0;">
+          <input type="text" data-filter-q placeholder="Search by name or phone…" style="min-width:260px; padding:9px 12px; border:1px solid var(--a-line); border-radius:8px; margin-bottom:18px;" />
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Customer</th><th class="num">Total Bookings</th><th class="num">Completed</th><th class="num">Cancelled</th><th class="num">Total Spent</th><th>Last Visit</th><th></th></tr></thead>
+            <tbody data-customers-body><tr><td colspan="7">Loading…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pagination" data-pagination></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div class="modal-overlay" data-customer-modal>
+  <div class="modal">
+    <div class="modal__head">
+      <h3 data-modal-title>Customer Profile</h3>
+      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+    </div>
+    <div class="modal__body" data-modal-body></div>
+  </div>
+</div>
+
+<script type="module" src="js/admin-common.js"></script>
+<script type="module" src="js/pages/customers.js"></script>
+</body>
+</html>
