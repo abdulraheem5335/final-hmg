@@ -2,91 +2,93 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Branches — HMG Admin</title>
+<meta name="theme-color" content="#38b211" />
 <meta name="robots" content="noindex, nofollow" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/admin.css" />
 </head>
-<body data-page-title="Branches">
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
 
 <div class="admin-shell">
   <aside class="sidebar" id="admin-sidebar"></aside>
-  <div class="main">
+  <div class="main" id="admin-main">
     <div class="topbar" id="admin-topbar"></div>
-    <main class="content">
+    <main class="content" id="content" tabindex="-1">
 
-      <div class="panel">
-        <div class="panel__head">
-          <h3>Branches</h3>
-          <button class="btn btn--primary btn--sm" data-add-branch>+ Add Branch</button>
-        </div>
-        <div class="panel__body" style="padding-bottom:0;">
-          <label class="field-check" style="margin-bottom:18px;"><input type="checkbox" data-include-inactive /> Show deactivated</label>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead><tr><th>Name</th><th>City</th><th>Phone</th><th>Status</th><th></th></tr></thead>
-            <tbody data-branches-body><tr><td colspan="5">Loading…</td></tr></tbody>
-          </table>
-        </div>
+      <div class="page-head">
+        <h1>Branches</h1>
+        <button type="button" class="btn btn--primary" data-add-branch>Add Branch</button>
+      </div>
+
+      <div class="filters-row"><label class="field-check"><input type="checkbox" data-include-inactive /> Show deactivated</label></div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>City</th><th>Phone</th><th>Status</th><td></td></tr></thead>
+          <tbody data-branches-body><tr><td colspan="5">Loading…</td></tr></tbody>
+        </table>
       </div>
 
     </main>
   </div>
 </div>
 
-<div class="modal-overlay" data-branch-modal>
-  <div class="modal" style="max-width:640px;">
+<dialog class="modal modal--wide" data-branch-modal aria-labelledby="modal-title" autofocus>
+  <div class="modal__box">
     <div class="modal__head">
-      <h3 data-modal-title>Add Branch</h3>
-      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+      <h2 id="modal-title" data-modal-title>Add Branch</h2>
+      <button type="button" class="icon-btn" data-modal-close aria-label="Close"><svg class="icon" viewBox="0 0 22 22" aria-hidden="true"><path d="m5 5 12 12M17 5 5 17"/></svg></button>
     </div>
     <div class="modal__body">
-      <div class="alert alert--error" data-form-error style="display:none;"></div>
+      <div class="alert alert--error" data-form-error role="alert" style="display:none;"></div>
       <form data-branch-form>
         <input type="hidden" data-field-id />
         <div class="form-row form-row--1">
-          <div class="field"><label>Branch Name</label><input type="text" data-field-name required placeholder="e.g. HMG — New Satellite Town" /><p class="field-error"></p></div>
+          <div class="field"><label for="f-name">Branch Name</label><input id="f-name" type="text" data-field-name required placeholder="e.g. HMG — New Satellite Town" /></div>
         </div>
         <div class="form-row form-row--1">
-          <div class="field"><label>Address</label><input type="text" data-field-address required /><p class="field-error"></p></div>
+          <div class="field"><label for="f-address">Address</label><input id="f-address" type="text" data-field-address required /></div>
         </div>
         <div class="form-row">
-          <div class="field"><label>City</label><input type="text" data-field-city value="Sargodha" /></div>
-          <div class="field"><label>Google Maps URL (optional)</label><input type="text" data-field-maps placeholder="https://maps.google.com/…" /></div>
+          <div class="field"><label for="f-city">City</label><input id="f-city" type="text" data-field-city value="Sargodha" /></div>
+          <div class="field"><label for="f-maps">Google Maps URL (optional)</label><input id="f-maps" type="text" data-field-maps placeholder="https://maps.google.com/…" /></div>
         </div>
         <div class="form-row">
-          <div class="field"><label>Phone</label><input type="text" data-field-phone placeholder="03001234567" /></div>
-          <div class="field"><label>WhatsApp Number</label><input type="text" data-field-whatsapp placeholder="923001234567" /></div>
+          <div class="field"><label for="f-phone">Phone</label><input id="f-phone" type="text" data-field-phone placeholder="03001234567" /></div>
+          <div class="field"><label for="f-whatsapp">WhatsApp Number</label><input id="f-whatsapp" type="text" data-field-whatsapp placeholder="923001234567" /></div>
         </div>
         <div class="form-row">
-          <div class="field"><label>Latitude (optional)</label><input type="number" step="any" data-field-lat /></div>
-          <div class="field"><label>Longitude (optional)</label><input type="number" step="any" data-field-lng /></div>
+          <div class="field"><label for="f-lat">Latitude (optional)</label><input id="f-lat" type="number" step="any" data-field-lat /></div>
+          <div class="field"><label for="f-lng">Longitude (optional)</label><input id="f-lng" type="number" step="any" data-field-lng /></div>
         </div>
         <div class="form-row form-row--1">
           <div class="field">
-            <label>Upload Image</label>
-            <input type="file" data-field-file accept="image/jpeg,image/png,image/webp,image/gif" />
-            <p class="field-hint" data-upload-status style="font-size:0.78rem;color:var(--a-ink-soft);margin-top:4px;">JPEG, PNG, WEBP, or GIF · max 5MB. Uploading fills in the URL below automatically.</p>
+            <label for="f-file">Upload Image</label>
+            <input id="f-file" type="file" data-field-file accept="image/jpeg,image/png,image/webp,image/gif" />
+            <p class="field-hint" data-upload-status>JPEG, PNG, WEBP, or GIF, up to 5 MB. Uploading fills in the URL below automatically.</p>
           </div>
-          <div class="field"><label>Image URL (optional)</label><input type="text" data-field-image placeholder="https://…" /></div>
+          <div class="field"><label for="f-image">Image URL (optional)</label><input id="f-image" type="text" data-field-image placeholder="https://…" /></div>
         </div>
 
-        <div class="field" style="margin-top:8px; margin-bottom:10px;"><label>Opening Hours</label></div>
-        <div class="day-hours-row day-hours-head" style="font-weight:700; color:var(--a-ink-soft); font-size:0.74rem; text-transform:uppercase;">
-          <span>Day</span><span>Open</span><span>Close</span><span style="text-align:right;">Closed</span>
-        </div>
+        <h3>Opening Hours</h3>
+        <div class="day-hours-row day-hours-head" aria-hidden="true"><span>Day</span><span>Open</span><span>Close</span></div>
         <div data-hours-rows></div>
 
-        <label class="field-check" style="margin-top:16px;"><input type="checkbox" data-field-active checked /> Active (visible on the public site)</label>
+        <label class="field-check"><input type="checkbox" data-field-active checked /> Active (visible on the public site)</label>
       </form>
     </div>
     <div class="modal__foot">
-      <button class="btn btn--outline" data-modal-close>Cancel</button>
-      <button class="btn btn--primary" data-save-branch>Save Branch</button>
+      <button type="button" class="btn btn--outline" data-modal-close>Cancel</button>
+      <button type="button" class="btn btn--primary" data-save-branch>Save Branch</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <script type="module" src="js/admin-common.js"></script>
 <script type="module" src="js/pages/branches.js"></script>

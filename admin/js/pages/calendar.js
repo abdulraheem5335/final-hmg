@@ -1,4 +1,4 @@
-import { requireAdmin } from '../admin-common.js';
+import { requireAdmin, shortBranch } from '../admin-common.js';
 import { adminApi } from '../admin-api.js';
 import { initBookingModal, STATUS_LABELS } from '../booking-modal.js';
 import { friendlyTime, todayDateString, addDaysToDateString, escapeHtml } from '/js/format.js';
@@ -40,7 +40,7 @@ async function loadBranchOptions() {
     data.forEach((b) => {
       const opt = document.createElement('option');
       opt.value = b._id;
-      opt.textContent = b.name;
+      opt.textContent = shortBranch(b.name);
       sel.appendChild(opt);
     });
   } catch { /* ignore */ }
@@ -80,10 +80,10 @@ async function fetchBookings(dateFrom, dateTo) {
 
 function chipHtml(b) {
   return `<button type="button" class="cal-booking-chip" data-view-booking="${b._id}">
-    <span class="t">${friendlyTime(b.startTime)}</span>
-    ${escapeHtml(b.customer.name)}<br>
-    <span style="color:var(--a-ink-soft);">${b.services.map((s) => escapeHtml(s.name)).join(', ')}</span>
-    <span class="pill pill--${b.status}" style="margin-top:4px;">${STATUS_LABELS[b.status]}</span>
+    <strong>${friendlyTime(b.startTime)}</strong>
+    ${escapeHtml(b.customer.name)}
+    <span class="sub">${b.services.map((s) => escapeHtml(s.name)).join(', ')}</span>
+    <span class="pill pill--${b.status}">${STATUS_LABELS[b.status]}</span>
   </button>`;
 }
 
@@ -93,23 +93,23 @@ async function renderDay() {
   const bookings = (await fetchBookings(state.anchor, state.anchor)).sort((a, b) => a.startTime.localeCompare(b.startTime));
 
   if (!bookings.length) {
-    body.innerHTML = '<div class="empty-state"><h4>No bookings on this day</h4><p>Try another date or branch.</p></div>';
+    body.innerHTML = '<div class="empty-state"><h3>No bookings on this day</h3><p>Try another date or branch.</p></div>';
   } else {
-    body.innerHTML = `<div class="panel"><div class="table-wrap"><table class="data-table">
-      <thead><tr><th>Time</th><th>Customer</th>${state.isSuperadmin ? '<th>Branch</th>' : ''}<th>Services</th><th>Status</th><th></th></tr></thead>
+    body.innerHTML = `<div class="table-wrap"><table class="data-table">
+      <thead><tr><th>Time</th><th>Customer</th>${state.isSuperadmin ? '<th>Branch</th>' : ''}<th>Services</th><th>Status</th><td></td></tr></thead>
       <tbody>${bookings
         .map(
           (b) => `<tr>
           <td data-label="Time">${friendlyTime(b.startTime)}</td>
-          <td data-label="Customer">${escapeHtml(b.customer.name)}<br><span style="color:var(--a-ink-soft); font-size:0.78rem;">${escapeHtml(b.customer.phone)}</span></td>
-          ${state.isSuperadmin ? `<td data-label="Branch">${b.branch ? escapeHtml(b.branch.name) : '—'}</td>` : ''}
+          <td data-label="Customer">${escapeHtml(b.customer.name)}<span class="sub">${escapeHtml(b.customer.phone)}</span></td>
+          ${state.isSuperadmin ? `<td data-label="Branch">${b.branch ? escapeHtml(shortBranch(b.branch.name)) : '—'}</td>` : ''}
           <td data-label="Services">${b.services.map((s) => escapeHtml(s.name)).join(', ')}</td>
           <td data-label="Status"><span class="pill pill--${b.status}">${STATUS_LABELS[b.status]}</span></td>
-          <td><button class="btn btn--outline btn--sm" data-view-booking="${b._id}">View</button></td>
+          <td class="row-actions"><button type="button" class="btn btn--outline btn--sm" data-view-booking="${b._id}">View</button></td>
         </tr>`
         )
         .join('')}</tbody>
-    </table></div></div>`;
+    </table></div>`;
   }
   wireChips(body);
 }
@@ -131,9 +131,9 @@ async function renderWeek() {
     .map(([date, list]) => {
       const { d } = parts(date);
       return `<div class="week-col">
-        <div class="week-col__head ${date === today ? 'is-today' : ''}">${DOW[dayOfWeek(date)]} ${d}</div>
+        <h2 class="week-col__head ${date === today ? 'is-today' : ''}">${DOW[dayOfWeek(date)]} ${d}</h2>
         <div class="week-col__body">
-          ${list.length ? list.map(chipHtml).join('') : '<p style="font-size:0.76rem; color:var(--a-ink-soft); text-align:center; padding:12px 0;">No bookings</p>'}
+          ${list.length ? list.map(chipHtml).join('') : '<p>No bookings</p>'}
         </div>
       </div>`;
     })
@@ -158,18 +158,18 @@ async function renderMonth() {
   const cells = [];
   let cursor = gridStart;
   while (cursor <= gridEnd) {
-    const { m } = parts(cursor);
     const inMonth = monthStart.slice(0, 7) === cursor.slice(0, 7);
-    cells.push(`<div class="month-cell ${cursor === today ? 'is-today' : ''}" data-goto-day="${cursor}" style="${inMonth ? '' : 'opacity:0.4;'}">
-      <div class="d">${parts(cursor).d}</div>
-      ${countByDate[cursor] ? `<span class="count">${countByDate[cursor]} booking${countByDate[cursor] > 1 ? 's' : ''}</span>` : ''}
-    </div>`);
+    const count = countByDate[cursor] || 0;
+    cells.push(`<button type="button" class="month-cell ${cursor === today ? 'is-today' : ''} ${inMonth ? '' : 'is-out'}" data-goto-day="${cursor}" aria-label="${friendlyLabelForDate(cursor)}, ${count || 'no'} booking${count === 1 ? '' : 's'}">
+      <span class="d">${parts(cursor).d}${cursor === today ? ' <span class="today-word">Today</span>' : ''}</span>
+      ${count ? `<span class="count">${count}<span class="count-word"> booking${count > 1 ? 's' : ''}</span></span>` : ''}
+    </button>`);
     cursor = addDaysToDateString(cursor, 1);
   }
 
   body.innerHTML = `
-    <div class="month-grid">${DOW.map((d) => `<div class="month-dow">${d}</div>`).join('')}</div>
-    <div class="month-grid" style="margin-top:6px;">${cells.join('')}</div>
+    <div class="month-grid" aria-hidden="true">${DOW.map((d) => `<div class="month-dow">${d}</div>`).join('')}</div>
+    <div class="month-grid">${cells.join('')}</div>
   `;
   body.querySelectorAll('[data-goto-day]').forEach((cell) => {
     cell.addEventListener('click', () => {
@@ -188,7 +188,11 @@ function wireChips(scope) {
 }
 
 function setActiveViewButton() {
-  document.querySelectorAll('[data-cal-view]').forEach((btn) => btn.classList.toggle('is-active', btn.dataset.calView === state.view));
+  document.querySelectorAll('[data-cal-view]').forEach((btn) => {
+    const isActive = btn.dataset.calView === state.view;
+    btn.classList.toggle('is-active', isActive);
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
 }
 
 async function render() {

@@ -1,5 +1,6 @@
 import { requireAdmin } from '../admin-common.js';
 import { adminApi, ApiRequestError } from '../admin-api.js';
+import { initDialog, openDialog } from '../dialog.js';
 import { escapeHtml } from '/js/format.js';
 
 const DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -9,13 +10,13 @@ let cache = [];
 function row(b) {
   return `
     <tr>
-      <td data-label="Name"><strong>${escapeHtml(b.name)}</strong><br><span style="color:var(--a-ink-soft); font-size:0.78rem;">${escapeHtml(b.address)}</span></td>
+      <td data-label="Name"><strong>${escapeHtml(b.name)}</strong><span class="sub">${escapeHtml(b.address)}</span></td>
       <td data-label="City">${escapeHtml(b.city)}</td>
       <td data-label="Phone">${escapeHtml(b.phone || '—')}</td>
       <td data-label="Status"><span class="pill pill--${b.isActive ? 'active' : 'inactive'}">${b.isActive ? 'Active' : 'Deactivated'}</span></td>
-      <td style="white-space:nowrap;">
-        <button class="btn btn--outline btn--sm" data-edit="${b._id}">Edit</button>
-        ${b.isActive ? `<button class="btn btn--danger btn--sm" data-deactivate="${b._id}">Deactivate</button>` : ''}
+      <td class="row-actions">
+        <button type="button" class="btn btn--outline btn--sm" data-edit="${b._id}">Edit</button>
+        ${b.isActive ? `<button type="button" class="btn btn--danger btn--sm" data-deactivate="${b._id}">Deactivate</button>` : ''}
       </td>
     </tr>`;
 }
@@ -26,7 +27,7 @@ async function load() {
   try {
     const { data } = await adminApi.get('/branches', { includeInactive: state.includeInactive ? 'true' : undefined });
     cache = data;
-    tbody.innerHTML = data.length ? data.map(row).join('') : '<tr><td colspan="5"><div class="empty-state"><h4>No branches yet</h4><p>Add your first branch to get started.</p></div></td></tr>';
+    tbody.innerHTML = data.length ? data.map(row).join('') : '<tr><td colspan="5"><div class="empty-state"><h3>No branches yet</h3><p>Add your first branch to get started.</p></div></td></tr>';
     tbody.querySelectorAll('[data-edit]').forEach((btn) => btn.addEventListener('click', () => openModal(btn.dataset.edit)));
     tbody.querySelectorAll('[data-deactivate]').forEach((btn) => btn.addEventListener('click', () => deactivate(btn.dataset.deactivate)));
   } catch (err) {
@@ -56,9 +57,9 @@ function renderHoursRows(hours) {
       (h) => `
     <div class="day-hours-row" data-day-row="${h.day}">
       <span>${DOW[h.day]}</span>
-      <input type="time" data-hour-open value="${h.open}" ${h.isClosed ? 'disabled' : ''} />
-      <input type="time" data-hour-close value="${h.close}" ${h.isClosed ? 'disabled' : ''} />
-      <label class="field-check"><input type="checkbox" data-hour-closed ${h.isClosed ? 'checked' : ''} /></label>
+      <input type="time" aria-label="${DOW[h.day]} opens" data-hour-open value="${h.open}" ${h.isClosed ? 'disabled' : ''} />
+      <input type="time" aria-label="${DOW[h.day]} closes" data-hour-close value="${h.close}" ${h.isClosed ? 'disabled' : ''} />
+      <label class="field-check"><input type="checkbox" data-hour-closed ${h.isClosed ? 'checked' : ''} /> Closed</label>
     </div>`
     )
     .join('');
@@ -107,7 +108,7 @@ async function handleFileSelect(e) {
   try {
     const { data } = await adminApi.uploadImage(file, 'branches');
     fields.image().value = data.url;
-    status.textContent = 'Uploaded ✓';
+    status.textContent = 'Uploaded';
   } catch (err) {
     status.textContent = err instanceof ApiRequestError ? err.message : 'Upload failed. Please try again.';
   } finally {
@@ -153,11 +154,11 @@ function openModal(id) {
       renderHoursRows(b.openingHours && b.openingHours.length === 7 ? b.openingHours : defaultHours());
     }
   }
-  overlay().classList.add('is-open');
+  openDialog(overlay());
 }
 
 function closeModal() {
-  overlay().classList.remove('is-open');
+  overlay().close();
 }
 
 async function saveBranch() {
@@ -201,8 +202,7 @@ async function saveBranch() {
 function wire() {
   document.querySelector('[data-add-branch]').addEventListener('click', () => openModal(null));
   document.querySelector('[data-save-branch]').addEventListener('click', saveBranch);
-  document.querySelectorAll('[data-modal-close]').forEach((b) => b.addEventListener('click', closeModal));
-  overlay().addEventListener('click', (e) => { if (e.target === overlay()) closeModal(); });
+  initDialog(overlay());
   document.querySelector('[data-include-inactive]').addEventListener('change', (e) => { state.includeInactive = e.target.checked; load(); });
   fields.file().addEventListener('change', handleFileSelect);
 }

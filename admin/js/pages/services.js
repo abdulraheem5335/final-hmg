@@ -1,5 +1,6 @@
 import { requireAdmin } from '../admin-common.js';
 import { adminApi, ApiRequestError } from '../admin-api.js';
+import { initDialog, openDialog } from '../dialog.js';
 import { formatPrice, escapeHtml } from '/js/format.js';
 
 const state = { category: '', includeInactive: false };
@@ -12,9 +13,9 @@ function row(s) {
       <td data-label="Price" class="num">${formatPrice(s.price)}</td>
       <td data-label="Duration" class="num">${s.duration} min</td>
       <td data-label="Status"><span class="pill pill--${s.isActive ? 'active' : 'inactive'}">${s.isActive ? 'Active' : 'Deactivated'}</span></td>
-      <td style="white-space:nowrap;">
-        <button class="btn btn--outline btn--sm" data-edit="${s._id}">Edit</button>
-        ${s.isActive ? `<button class="btn btn--danger btn--sm" data-deactivate="${s._id}">Deactivate</button>` : ''}
+      <td class="row-actions">
+        <button type="button" class="btn btn--outline btn--sm" data-edit="${s._id}">Edit</button>
+        ${s.isActive ? `<button type="button" class="btn btn--danger btn--sm" data-deactivate="${s._id}">Deactivate</button>` : ''}
       </td>
     </tr>`;
 }
@@ -30,7 +31,7 @@ async function load() {
       includeInactive: state.includeInactive ? 'true' : undefined,
     });
     cache = data;
-    tbody.innerHTML = data.length ? data.map(row).join('') : '<tr><td colspan="6"><div class="empty-state"><h4>No services yet</h4><p>Add your first service to get started.</p></div></td></tr>';
+    tbody.innerHTML = data.length ? data.map(row).join('') : '<tr><td colspan="6"><div class="empty-state"><h3>No services yet</h3><p>Add your first service to get started.</p></div></td></tr>';
     tbody.querySelectorAll('[data-edit]').forEach((btn) => btn.addEventListener('click', () => openModal(btn.dataset.edit)));
     tbody.querySelectorAll('[data-deactivate]').forEach((btn) => btn.addEventListener('click', () => deactivate(btn.dataset.deactivate)));
   } catch (err) {
@@ -72,7 +73,7 @@ async function handleFileSelect(e) {
   try {
     const { data } = await adminApi.uploadImage(file, 'services');
     fields.image().value = data.url;
-    status.textContent = 'Uploaded ✓';
+    status.textContent = 'Uploaded';
   } catch (err) {
     status.textContent = err instanceof ApiRequestError ? err.message : 'Upload failed. Please try again.';
   } finally {
@@ -93,7 +94,6 @@ function clearForm() {
   fields.active().checked = true;
   fields.file().value = '';
   document.querySelector('[data-form-error]').style.display = 'none';
-  document.querySelectorAll('[data-service-form] .field-error').forEach((e) => (e.textContent = ''));
 }
 
 function openModal(id) {
@@ -113,11 +113,11 @@ function openModal(id) {
       fields.active().checked = s.isActive;
     }
   }
-  overlay().classList.add('is-open');
+  openDialog(overlay());
 }
 
 function closeModal() {
-  overlay().classList.remove('is-open');
+  overlay().close();
 }
 
 async function saveService() {
@@ -158,8 +158,7 @@ async function saveService() {
 function wire() {
   document.querySelector('[data-add-service]').addEventListener('click', () => openModal(null));
   document.querySelector('[data-save-service]').addEventListener('click', saveService);
-  document.querySelectorAll('[data-modal-close]').forEach((b) => b.addEventListener('click', closeModal));
-  overlay().addEventListener('click', (e) => { if (e.target === overlay()) closeModal(); });
+  initDialog(overlay());
 
   document.querySelector('[data-filter-category]').addEventListener('change', (e) => { state.category = e.target.value; load(); });
   document.querySelector('[data-include-inactive]').addEventListener('change', (e) => { state.includeInactive = e.target.checked; load(); });

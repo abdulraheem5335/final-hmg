@@ -73,11 +73,9 @@ async function save() {
   try {
     await adminApi.patch('/settings', payload);
     successEl.style.display = 'block';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (err) {
     errorEl.textContent = err instanceof ApiRequestError ? (err.details ? err.details.map((d) => d.message).join(' ') : err.message) : 'Could not save settings.';
     errorEl.style.display = 'block';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   } finally {
     btn.disabled = false;
   }

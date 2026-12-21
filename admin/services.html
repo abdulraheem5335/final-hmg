@@ -2,90 +2,91 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Services — HMG Admin</title>
+<meta name="theme-color" content="#38b211" />
 <meta name="robots" content="noindex, nofollow" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/admin.css" />
 </head>
-<body data-page-title="Services">
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
 
 <div class="admin-shell">
   <aside class="sidebar" id="admin-sidebar"></aside>
-  <div class="main">
+  <div class="main" id="admin-main">
     <div class="topbar" id="admin-topbar"></div>
-    <main class="content">
+    <main class="content" id="content" tabindex="-1">
 
-      <div class="panel">
-        <div class="panel__head">
-          <h3>Services</h3>
-          <button class="btn btn--primary btn--sm" data-add-service>+ Add Service</button>
-        </div>
-        <div class="panel__body" style="padding-bottom:0;">
-          <div class="filters-row" style="margin-bottom:18px;">
-            <select data-filter-category>
-              <option value="">All Categories</option>
-              <option>Hair</option><option>Beard</option><option>Shave</option><option>Skin</option><option>Packages</option>
-            </select>
-            <label class="field-check"><input type="checkbox" data-include-inactive /> Show deactivated</label>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead><tr><th>Name</th><th>Category</th><th class="num">Price</th><th class="num">Duration</th><th>Status</th><th></th></tr></thead>
-            <tbody data-services-body><tr><td colspan="6">Loading…</td></tr></tbody>
-          </table>
-        </div>
+      <div class="page-head">
+        <h1>Services</h1>
+        <button type="button" class="btn btn--primary" data-add-service>Add Service</button>
+      </div>
+
+      <div class="filters-row">
+        <select data-filter-category aria-label="Category"><option value="">All Categories</option><option>Hair</option><option>Beard</option><option>Shave</option><option>Skin</option><option>Packages</option></select>
+        <label class="field-check"><input type="checkbox" data-include-inactive /> Show deactivated</label>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Category</th><th class="num">Price</th><th class="num">Duration</th><th>Status</th><td></td></tr></thead>
+          <tbody data-services-body><tr><td colspan="6">Loading…</td></tr></tbody>
+        </table>
       </div>
 
     </main>
   </div>
 </div>
 
-<div class="modal-overlay" data-service-modal>
-  <div class="modal">
+<dialog class="modal" data-service-modal aria-labelledby="modal-title" autofocus>
+  <div class="modal__box">
     <div class="modal__head">
-      <h3 data-modal-title>Add Service</h3>
-      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+      <h2 id="modal-title" data-modal-title>Add Service</h2>
+      <button type="button" class="icon-btn" data-modal-close aria-label="Close"><svg class="icon" viewBox="0 0 22 22" aria-hidden="true"><path d="m5 5 12 12M17 5 5 17"/></svg></button>
     </div>
     <div class="modal__body">
-      <div class="alert alert--error" data-form-error style="display:none;"></div>
+      <div class="alert alert--error" data-form-error role="alert" style="display:none;"></div>
       <form data-service-form>
         <input type="hidden" data-field-id />
         <div class="form-row form-row--1">
-          <div class="field"><label>Name</label><input type="text" data-field-name required /><p class="field-error"></p></div>
+          <div class="field"><label for="f-name">Name</label><input id="f-name" type="text" data-field-name required /></div>
         </div>
         <div class="form-row">
-          <div class="field"><label>Category</label>
-            <select data-field-category required>
+          <div class="field"><label for="f-category">Category</label>
+            <select id="f-category" data-field-category required>
               <option value="Hair">Hair</option><option value="Beard">Beard</option><option value="Shave">Shave</option><option value="Skin">Skin</option><option value="Packages">Packages</option>
             </select>
           </div>
-          <div class="field"><label>Sort Order</label><input type="number" data-field-sortorder value="0" /></div>
+          <div class="field"><label for="f-sortorder">Sort Order</label><input id="f-sortorder" type="number" data-field-sortorder value="0" /></div>
         </div>
         <div class="form-row">
-          <div class="field"><label>Price (PKR)</label><input type="number" min="0" data-field-price required /><p class="field-error"></p></div>
-          <div class="field"><label>Duration (minutes)</label><input type="number" min="5" data-field-duration required /><p class="field-error"></p></div>
+          <div class="field"><label for="f-price">Price (PKR)</label><input id="f-price" type="number" min="0" data-field-price required /></div>
+          <div class="field"><label for="f-duration">Duration (minutes)</label><input id="f-duration" type="number" min="5" data-field-duration required /></div>
         </div>
         <div class="form-row form-row--1">
-          <div class="field"><label>Description</label><textarea data-field-description></textarea></div>
+          <div class="field"><label for="f-description">Description</label><textarea id="f-description" data-field-description></textarea></div>
         </div>
         <div class="form-row form-row--1">
           <div class="field">
-            <label>Upload Image</label>
-            <input type="file" data-field-file accept="image/jpeg,image/png,image/webp,image/gif" />
-            <p class="field-hint" data-upload-status style="font-size:0.78rem;color:var(--a-ink-soft);margin-top:4px;">JPEG, PNG, WEBP, or GIF · max 5MB. Uploading fills in the URL below automatically.</p>
+            <label for="f-file">Upload Image</label>
+            <input id="f-file" type="file" data-field-file accept="image/jpeg,image/png,image/webp,image/gif" />
+            <p class="field-hint" data-upload-status>JPEG, PNG, WEBP, or GIF, up to 5 MB. Uploading fills in the URL below automatically.</p>
           </div>
-          <div class="field"><label>Image URL (optional)</label><input type="text" data-field-image placeholder="https://…" /></div>
+          <div class="field"><label for="f-image">Image URL (optional)</label><input id="f-image" type="text" data-field-image placeholder="https://…" /></div>
         </div>
         <label class="field-check"><input type="checkbox" data-field-active checked /> Active (visible on the public site)</label>
       </form>
     </div>
     <div class="modal__foot">
-      <button class="btn btn--outline" data-modal-close>Cancel</button>
-      <button class="btn btn--primary" data-save-service>Save Service</button>
+      <button type="button" class="btn btn--outline" data-modal-close>Cancel</button>
+      <button type="button" class="btn btn--primary" data-save-service>Save Service</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <script type="module" src="js/admin-common.js"></script>
 <script type="module" src="js/pages/services.js"></script>

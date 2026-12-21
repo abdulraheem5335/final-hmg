@@ -2,68 +2,79 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Settings — HMG Admin</title>
+<meta name="theme-color" content="#38b211" />
 <meta name="robots" content="noindex, nofollow" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/admin.css" />
 </head>
-<body data-page-title="Settings">
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
 
 <div class="admin-shell">
   <aside class="sidebar" id="admin-sidebar"></aside>
-  <div class="main">
+  <div class="main" id="admin-main">
     <div class="topbar" id="admin-topbar"></div>
-    <main class="content" style="max-width:760px;">
+    <main class="content" id="content" tabindex="-1">
 
-      <div class="alert alert--success" data-save-success style="display:none;">Settings saved.</div>
-      <div class="alert alert--error" data-save-error style="display:none;"></div>
-
-      <div class="panel">
-        <div class="panel__head"><h3>Business Information</h3></div>
-        <div class="panel__body">
-          <div class="form-row">
-            <div class="field"><label>Business Name</label><input type="text" data-field-businessname /></div>
-            <div class="field"><label>Currency</label><input type="text" data-field-currency /></div>
-          </div>
-          <div class="form-row">
-            <div class="field"><label>Phone</label><input type="text" data-field-phone placeholder="03001234567" /></div>
-            <div class="field"><label>WhatsApp Number</label><input type="text" data-field-whatsapp placeholder="923001234567" /></div>
-          </div>
-          <div class="form-row">
-            <div class="field"><label>Email</label><input type="email" data-field-email /></div>
-            <div class="field"><label>Instagram URL</label><input type="text" data-field-instagram placeholder="https://instagram.com/…" /></div>
-          </div>
-        </div>
+      <div class="page-head">
+        <h1>Settings</h1>
       </div>
 
-      <div class="panel">
-        <div class="panel__head"><h3>Booking Rules</h3></div>
-        <div class="panel__body">
-          <div class="form-row">
-            <div class="field"><label>Minimum Notice (minutes)</label><input type="number" data-field-minnotice /></div>
-            <div class="field"><label>Max Advance Booking (days)</label><input type="number" data-field-maxadvance /></div>
+      <div>
+        <section class="form-section">
+          <h2>Business Information</h2>
+          <div>
+            <div class="form-row">
+              <div class="field"><label for="f-businessname">Business Name</label><input id="f-businessname" type="text" data-field-businessname /></div>
+              <div class="field"><label for="f-currency">Currency</label><input id="f-currency" type="text" data-field-currency /></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="f-phone">Phone</label><input id="f-phone" type="text" data-field-phone placeholder="03001234567" /></div>
+              <div class="field"><label for="f-whatsapp">WhatsApp Number</label><input id="f-whatsapp" type="text" data-field-whatsapp placeholder="923001234567" /></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" data-field-email /></div>
+              <div class="field"><label for="f-instagram">Instagram URL</label><input id="f-instagram" type="text" data-field-instagram placeholder="https://instagram.com/…" /></div>
+            </div>
           </div>
-          <div class="form-row">
-            <div class="field"><label>Slot Interval (minutes)</label><input type="number" data-field-slotinterval /></div>
-            <div class="field"><label>Buffer Between Bookings (minutes)</label><input type="number" data-field-buffer /></div>
+        </section>
+        <section class="form-section">
+          <h2>Booking Rules</h2>
+          <div>
+            <div class="form-row">
+              <div class="field"><label for="f-minnotice">Minimum Notice (minutes)</label><input id="f-minnotice" type="number" data-field-minnotice /></div>
+              <div class="field"><label for="f-maxadvance">Max Advance Booking (days)</label><input id="f-maxadvance" type="number" data-field-maxadvance /></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label for="f-slotinterval">Slot Interval (minutes)</label><input id="f-slotinterval" type="number" data-field-slotinterval /></div>
+              <div class="field"><label for="f-buffer">Buffer Between Bookings (minutes)</label><input id="f-buffer" type="number" data-field-buffer /></div>
+            </div>
+            <div class="field"><label for="f-cancelpolicy">Cancellation Policy</label><textarea id="f-cancelpolicy" data-field-cancelpolicy></textarea></div>
           </div>
-          <div class="field"><label>Cancellation Policy</label><textarea data-field-cancelpolicy></textarea></div>
-        </div>
+        </section>
+        <section class="form-section">
+          <h2>Homepage Content</h2>
+          <div>
+            <div class="field"><label for="f-hero-headline">Hero Headline</label><textarea id="f-hero-headline" data-field-hero-headline></textarea></div>
+            <div class="field"><label for="f-hero-description">Hero Description</label><textarea id="f-hero-description" data-field-hero-description></textarea></div>
+            <div class="form-row">
+              <div class="field"><label for="f-hero-cta1">Primary Button Label</label><input id="f-hero-cta1" type="text" data-field-hero-cta1 /></div>
+              <div class="field"><label for="f-hero-cta2">Secondary Button Label</label><input id="f-hero-cta2" type="text" data-field-hero-cta2 /></div>
+            </div>
+          </div>
+        </section>
       </div>
 
-      <div class="panel">
-        <div class="panel__head"><h3>Homepage Content</h3></div>
-        <div class="panel__body">
-          <div class="field" style="margin-bottom:16px;"><label>Hero Headline</label><textarea data-field-hero-headline></textarea></div>
-          <div class="field" style="margin-bottom:16px;"><label>Hero Description</label><textarea data-field-hero-description></textarea></div>
-          <div class="form-row">
-            <div class="field"><label>Primary Button Label</label><input type="text" data-field-hero-cta1 /></div>
-            <div class="field"><label>Secondary Button Label</label><input type="text" data-field-hero-cta2 /></div>
-          </div>
-        </div>
+      <div class="save-bar">
+        <button type="button" class="btn btn--primary" data-save-settings>Save Settings</button>
+        <p class="alert alert--success" data-save-success role="status" style="display:none;">Settings saved.</p>
+        <p class="alert alert--error" data-save-error role="alert" style="display:none;"></p>
       </div>
-
-      <button class="btn btn--primary" data-save-settings>Save Settings</button>
 
     </main>
   </div>

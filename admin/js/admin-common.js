@@ -5,13 +5,14 @@ import { escapeHtml } from '/js/format.js';
 // only those roles see the nav item at all - not just a disabled state,
 // since a branch admin has no legitimate reason to even know these
 // pages exist (branch CRUD, global content, global settings).
+// `divider` starts a new group: daily work first, then the website's content.
 const NAV_ITEMS = [
   { href: '/admin/index.html', label: 'Dashboard' },
   { href: '/admin/bookings.html', label: 'Bookings' },
   { href: '/admin/calendar.html', label: 'Calendar' },
   { href: '/admin/customers.html', label: 'Customers' },
   { href: '/admin/branch-settings.html', label: 'My Branch', roles: ['admin', 'staff'] },
-  { href: '/admin/services.html', label: 'Services', roles: ['superadmin'] },
+  { href: '/admin/services.html', label: 'Services', roles: ['superadmin'], divider: true },
   { href: '/admin/branches.html', label: 'Branches', roles: ['superadmin'] },
   { href: '/admin/gallery.html', label: 'Gallery', roles: ['superadmin'] },
   { href: '/admin/reviews.html', label: 'Reviews', roles: ['superadmin'] },
@@ -21,31 +22,51 @@ const NAV_ITEMS = [
 
 const ROLE_LABELS = { superadmin: 'Owner', admin: 'Branch Admin', staff: 'Staff' };
 
-function initials(name) {
-  return (name || '?')
-    .split(' ')
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join('')
-    .toUpperCase();
+const ICONS = {
+  menu: 'M3 5h16M3 11h16M3 17h16',
+  search: 'M9.5 4a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM13.5 13.5 19 19',
+  bell: 'M5 16V9.5a6 6 0 0 1 12 0V16M2.5 16h17M9 19.5h4',
+};
+const icon = (name) => `<svg class="icon" viewBox="0 0 22 22" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+
+const brand = `
+  <a class="brand" href="/admin/index.html">
+    <span class="brand__logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+    <span class="brand__name">HMG <span class="brand__tag">Admin</span></span>
+  </a>`;
+
+/** "Mon 21 Dec", with the year only when it is not this year. */
+export function shortDate(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const options = { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' };
+  if (y !== new Date().getFullYear()) options.year = 'numeric';
+  return new Intl.DateTimeFormat('en-GB', options).format(new Date(Date.UTC(y, m - 1, d))).replace(',', '');
+}
+
+/** Every branch is stored as "HMG by Salman — City Branch"; lists only need the last part. */
+export function shortBranch(name) {
+  return String(name ?? '').replace(/^HMG(?: by Salman)?\s*[—–-]\s*/, '');
 }
 
 function renderSidebar(user) {
   const sidebar = document.getElementById('admin-sidebar');
   if (!sidebar) return;
-  const current = window.location.pathname.replace(/\/$/, '') || '/admin/index.html';
+  const page = window.location.pathname.split('/').pop() || 'index.html';
   const items = NAV_ITEMS.filter((item) => !item.roles || item.roles.includes(user.role));
 
   sidebar.innerHTML = `
-    <div class="sidebar__brand">HMG <span>Admin</span></div>
-    ${user.role !== 'superadmin' && user.branch ? `<div class="sidebar__branch-badge">${escapeHtml(user.branch.name)}</div>` : ''}
-    <nav class="sidebar__nav">
-      ${items.map(
-        (item) => `<a class="sidebar__link ${current.endsWith(item.href.replace('/admin', '')) || current === item.href ? 'is-active' : ''}" href="${item.href}">${item.label}</a>`
-      ).join('')}
+    ${brand}
+    ${user.role !== 'superadmin' && user.branch ? `<p class="sidebar__branch">${escapeHtml(shortBranch(user.branch.name))}</p>` : ''}
+    <nav class="sidebar__nav" aria-label="Admin">
+      ${items
+        .map((item) => {
+          const isActive = item.href.endsWith(`/${page}`);
+          return `${item.divider ? '<hr />' : ''}<a class="sidebar__link ${isActive ? 'is-active' : ''}" ${isActive ? 'aria-current="page"' : ''} href="${item.href}">${item.label}</a>`;
+        })
+        .join('')}
     </nav>
     <div class="sidebar__footer">
-      <a class="sidebar__link" href="/" target="_blank" rel="noopener">View Public Site ↗</a>
+      <a class="sidebar__link" href="/" target="_blank" rel="noopener">View Public Site</a>
     </div>
   `;
 }
@@ -54,33 +75,26 @@ function renderTopbar(user) {
   const topbar = document.getElementById('admin-topbar');
   if (!topbar) return;
 
-  const title = document.body.dataset.pageTitle || document.title.split('—')[0].trim();
   const roleLine = user.role === 'superadmin'
     ? ROLE_LABELS.superadmin
-    : `${ROLE_LABELS[user.role] || 'Admin'}${user.branch ? ` · ${escapeHtml(user.branch.name)}` : ''}`;
+    : `${ROLE_LABELS[user.role] || 'Admin'}${user.branch ? `, ${escapeHtml(shortBranch(user.branch.name))}` : ''}`;
 
   topbar.innerHTML = `
-    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu" aria-expanded="false" aria-controls="admin-sidebar">☰</button>
-    <div class="topbar__title">${title}</div>
+    <button type="button" class="icon-btn sidebar-toggle" id="sidebarToggle" aria-label="Menu" aria-expanded="false" aria-controls="admin-sidebar">${icon('menu')}</button>
+    ${brand}
+    <form class="topbar__search" role="search" data-topbar-search>
+      ${icon('search')}
+      <input type="search" placeholder="Search bookings or customers…" aria-label="Search bookings or customers" />
+    </form>
     <div class="topbar__right">
-      <form class="topbar__search" data-topbar-search>
-        <span aria-hidden="true">🔍</span>
-        <input type="search" placeholder="Search bookings or customers…" aria-label="Search" />
-      </form>
-      <div style="position:relative;">
-        <button class="notif-btn" data-notif-btn aria-label="Notifications">
-          🔔<span class="notif-dot" data-notif-dot></span>
+      <div class="notif" data-notif>
+        <button type="button" class="icon-btn" data-notif-btn aria-label="Notifications" aria-expanded="false">
+          ${icon('bell')}<span class="notif-dot" data-notif-dot></span>
         </button>
-        <div data-notif-panel style="display:none; position:absolute; right:0; top:44px; width:min(320px, calc(100vw - 24px)); background:var(--a-surface); border:1px solid var(--a-line-soft); border-radius:10px; box-shadow:var(--a-shadow-lg); z-index:20; max-height:360px; overflow-y:auto;"></div>
+        <div class="notif-panel" data-notif-panel hidden></div>
       </div>
-      <div class="profile-chip">
-        <div class="profile-avatar">${initials(user.name)}</div>
-        <div>
-          <div class="profile-name">${user.name}</div>
-          <div class="profile-role">${roleLine}</div>
-        </div>
-      </div>
-      <button class="logout-link" data-logout-btn>Sign Out</button>
+      <div class="profile"><strong>${escapeHtml(user.name)}</strong><span>${roleLine}</span></div>
+      <button type="button" class="btn btn--outline btn--sm" data-logout-btn>Sign Out</button>
     </div>
   `;
 
@@ -100,6 +114,7 @@ function renderTopbar(user) {
 }
 
 async function initNotifications(topbar) {
+  const wrap = topbar.querySelector('[data-notif]');
   const btn = topbar.querySelector('[data-notif-btn]');
   const dot = topbar.querySelector('[data-notif-dot]');
   const panel = topbar.querySelector('[data-notif-panel]');
@@ -108,34 +123,39 @@ async function initNotifications(topbar) {
     try {
       const { data, unreadCount } = await adminApi.get('/dashboard/notifications', { unreadOnly: 'false' });
       dot.classList.toggle('is-visible', unreadCount > 0);
+      btn.setAttribute('aria-label', unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications');
+      // Messages contain the name a customer typed, so they are always escaped.
       panel.innerHTML = data.length
-        ? data
-            .slice(0, 8)
-            .map(
-              (n) => `<div style="padding:12px 16px; border-bottom:1px solid var(--a-line); font-size:0.82rem; ${n.isRead ? 'color:var(--a-ink-soft);' : 'font-weight:600;'}">${n.message}</div>`
-            )
-            .join('') + `<div style="padding:10px 16px;"><button class="btn btn--sm btn--outline btn--full" data-mark-all>Mark all as read</button></div>`
-        : `<div style="padding:16px; font-size:0.82rem; color:var(--a-ink-soft);">No notifications yet.</div>`;
+        ? data.slice(0, 8).map((n) => `<p class="${n.isRead ? '' : 'is-unread'}">${escapeHtml(n.message)}</p>`).join('')
+          + (unreadCount > 0 ? '<div class="notif-panel__foot"><button type="button" class="btn btn--outline btn--sm btn--full" data-mark-all>Mark All as Read</button></div>' : '')
+        : '<p>No notifications yet.</p>';
 
       const markAllBtn = panel.querySelector('[data-mark-all]');
       if (markAllBtn) {
         markAllBtn.addEventListener('click', async () => {
           await adminApi.patch('/dashboard/notifications/read-all', {});
-          refresh();
+          await refresh();
+          btn.focus();
         });
       }
     } catch {
-      panel.innerHTML = `<div style="padding:16px; font-size:0.82rem; color:var(--a-ink-soft);">Couldn't load notifications.</div>`;
+      panel.innerHTML = '<p>Couldn’t load notifications.</p>';
     }
   }
 
+  function toggle(open) {
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', String(open));
+  }
+
   btn.addEventListener('click', () => {
-    const willOpen = panel.style.display === 'none';
-    panel.style.display = willOpen ? 'block' : 'none';
-    if (willOpen) refresh();
+    toggle(panel.hidden);
+    if (!panel.hidden) refresh();
   });
-  document.addEventListener('click', (e) => {
-    if (!panel.contains(e.target) && e.target !== btn) panel.style.display = 'none';
+  // Pressing, not clicking: a button inside the panel may be gone by the time a click arrives here.
+  document.addEventListener('pointerdown', (e) => { if (!wrap.contains(e.target)) toggle(false); });
+  wrap.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) { toggle(false); btn.focus(); }
   });
 
   refresh();
@@ -166,50 +186,39 @@ function applyRoleVisibility(user) {
 }
 
 /**
- * Wires up the mobile sidebar toggle: the hamburger button in the topbar,
- * a tap-outside backdrop, closing on Escape, and closing whenever a nav
- * link inside the sidebar is tapped (since navigation on this multi-page
- * site is a full page load, this just avoids a flash of the open drawer
- * on the next page if the browser preserves scroll state).
- * Body scroll is locked while the drawer is open so the page behind it
- * doesn't scroll on touch devices.
+ * Wires up the menu on small screens: the button in the topbar, a
+ * tap-outside backdrop, closing on Escape, and closing whenever a link in it
+ * is tapped (this avoids a flash of the open menu if the browser restores
+ * the page later). While it is open the page behind it cannot be scrolled
+ * or reached with the keyboard.
  */
 function initSidebarToggle() {
   const sidebar = document.getElementById('admin-sidebar');
+  const main = document.getElementById('admin-main');
   const toggle = document.getElementById('sidebarToggle');
   if (!sidebar || !toggle) return;
 
-  let backdrop = document.querySelector('[data-sidebar-backdrop]');
-  if (!backdrop) {
-    backdrop = document.createElement('div');
-    backdrop.className = 'sidebar-backdrop';
-    backdrop.setAttribute('data-sidebar-backdrop', '');
-    document.body.appendChild(backdrop);
+  const backdrop = document.createElement('div');
+  backdrop.className = 'sidebar-backdrop';
+  document.body.appendChild(backdrop);
+
+  function setOpen(open) {
+    if (open === sidebar.classList.contains('is-open')) return;
+    sidebar.classList.toggle('is-open', open);
+    backdrop.classList.toggle('is-open', open);
+    document.body.classList.toggle('sidebar-locked', open);
+    main.inert = open;
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) sidebar.querySelector('.sidebar__link').focus();
+    else toggle.focus();
   }
 
-  function closeSidebar() {
-    sidebar.classList.remove('is-open');
-    backdrop.classList.remove('is-open');
-    document.body.classList.remove('sidebar-locked');
-    toggle.setAttribute('aria-expanded', 'false');
-  }
-  function openSidebar() {
-    sidebar.classList.add('is-open');
-    backdrop.classList.add('is-open');
-    document.body.classList.add('sidebar-locked');
-    toggle.setAttribute('aria-expanded', 'true');
-  }
-
-  toggle.addEventListener('click', () => {
-    sidebar.classList.contains('is-open') ? closeSidebar() : openSidebar();
-  });
-  backdrop.addEventListener('click', closeSidebar);
-  sidebar.addEventListener('click', (e) => {
-    if (e.target.closest('a')) closeSidebar();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeSidebar();
-  });
+  toggle.addEventListener('click', () => setOpen(true));
+  backdrop.addEventListener('click', () => setOpen(false));
+  sidebar.addEventListener('click', (e) => { if (e.target.closest('a')) setOpen(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+  // Turning a tablet can bring the full sidebar back while the menu is open.
+  window.matchMedia('(min-width: 1101px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
 }
 
 /**

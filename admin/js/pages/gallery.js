@@ -1,5 +1,6 @@
 import { requireAdmin } from '../admin-common.js';
 import { adminApi, ApiRequestError } from '../admin-api.js';
+import { initDialog, openDialog } from '../dialog.js';
 import { escapeHtml } from '/js/format.js';
 
 const state = { category: '', includeInactive: false };
@@ -8,15 +9,12 @@ let cache = [];
 function card(g) {
   return `
     <div class="gallery-card">
-      <div class="gallery-card__img" style="background-image:url('${escapeHtml(g.imageUrl)}')"></div>
-      <div class="gallery-card__body">
-        <div style="font-size:0.82rem; font-weight:600;">${escapeHtml(g.category)}</div>
-        <div style="font-size:0.78rem; color:var(--a-ink-soft);">${escapeHtml(g.altText)}</div>
-        <span class="pill pill--${g.isActive ? 'active' : 'inactive'}" style="margin-top:8px;">${g.isActive ? 'Visible' : 'Hidden'}</span>
-        <div class="gallery-card__actions">
-          <button class="btn btn--outline btn--sm" data-edit="${g._id}">Edit</button>
-          <button class="btn btn--danger btn--sm" data-delete="${g._id}">Delete</button>
-        </div>
+      <img src="${escapeHtml(g.imageUrl).replace(/"/g, '&quot;')}" alt="" loading="lazy" />
+      <div class="gallery-card__top">${escapeHtml(g.category)} <span class="pill pill--${g.isActive ? 'active' : 'inactive'}">${g.isActive ? 'Visible' : 'Hidden'}</span></div>
+      <span class="sub">${escapeHtml(g.altText)}</span>
+      <div class="gallery-card__actions">
+        <button type="button" class="btn btn--outline btn--sm" data-edit="${g._id}">Edit</button>
+        <button type="button" class="btn btn--danger btn--sm" data-delete="${g._id}">Delete</button>
       </div>
     </div>`;
 }
@@ -30,7 +28,7 @@ async function load() {
       includeInactive: state.includeInactive ? 'true' : undefined,
     });
     cache = data;
-    grid.innerHTML = data.length ? data.map(card).join('') : '<div class="empty-state"><h4>No images yet</h4><p>Add your first gallery image.</p></div>';
+    grid.innerHTML = data.length ? data.map(card).join('') : '<div class="empty-state"><h3>No images yet</h3><p>Add your first gallery image.</p></div>';
     grid.querySelectorAll('[data-edit]').forEach((btn) => btn.addEventListener('click', () => openModal(btn.dataset.edit)));
     grid.querySelectorAll('[data-delete]').forEach((btn) => btn.addEventListener('click', () => remove(btn.dataset.delete)));
   } catch (err) {
@@ -68,7 +66,7 @@ async function handleFileSelect(e) {
   try {
     const { data } = await adminApi.uploadImage(file, 'gallery');
     fields.url().value = data.url;
-    status.textContent = 'Uploaded ✓';
+    status.textContent = 'Uploaded';
   } catch (err) {
     status.textContent = err instanceof ApiRequestError ? err.message : 'Upload failed. Please try again.';
   } finally {
@@ -102,9 +100,9 @@ function openModal(id) {
       fields.active().checked = g.isActive;
     }
   }
-  overlay().classList.add('is-open');
+  openDialog(overlay());
 }
-function closeModal() { overlay().classList.remove('is-open'); }
+function closeModal() { overlay().close(); }
 
 async function save() {
   const errorEl = document.querySelector('[data-form-error]');
@@ -135,8 +133,7 @@ async function save() {
 function wire() {
   document.querySelector('[data-add-image]').addEventListener('click', () => openModal(null));
   document.querySelector('[data-save-image]').addEventListener('click', save);
-  document.querySelectorAll('[data-modal-close]').forEach((b) => b.addEventListener('click', closeModal));
-  overlay().addEventListener('click', (e) => { if (e.target === overlay()) closeModal(); });
+  initDialog(overlay());
   document.querySelector('[data-filter-category]').addEventListener('change', (e) => { state.category = e.target.value; load(); });
   document.querySelector('[data-include-inactive]').addEventListener('change', (e) => { state.includeInactive = e.target.checked; load(); });
   fields.file().addEventListener('change', handleFileSelect);
