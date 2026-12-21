@@ -7,7 +7,8 @@ export function friendlyTime(hhmm) {
   const period = h >= 12 ? 'PM' : 'AM';
   let h12 = h % 12;
   if (h12 === 0) h12 = 12;
-  return `${h12}:${String(m).padStart(2, '0')} ${period}`;
+  // Non-breaking space, so "PM" never wraps onto its own line.
+  return `${h12}:${String(m).padStart(2, '0')}\u00a0${period}`;
 }
 
 export function friendlyDate(dateStr) {

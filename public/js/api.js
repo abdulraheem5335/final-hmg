@@ -34,7 +34,7 @@ async function request(path, { method = 'GET', body, query } = {}) {
     });
   } catch (networkErr) {
     throw new ApiRequestError(
-      "We couldn't reach HMG right now. Please check your connection and try again, or message us on WhatsApp.",
+      "We couldn’t reach HMG right now. Please check your connection and try again, or call us.",
       { status: 0, code: 'NETWORK_ERROR' }
     );
   }
@@ -49,7 +49,7 @@ async function request(path, { method = 'GET', body, query } = {}) {
   if (!res.ok || !json || json.success === false) {
     const err = json && json.error;
     throw new ApiRequestError(
-      (err && err.message) || "We couldn't complete that request. Please try again.",
+      (err && err.message) || "We couldn’t complete that request. Please try again.",
       { status: res.status, code: err && err.code, details: err && err.details }
     );
   }

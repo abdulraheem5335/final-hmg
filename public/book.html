@@ -2,192 +2,228 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Book Appointment — HMG by Salman</title>
 <meta name="description" content="Book your appointment at HMG by Salman in Sargodha. Choose your branch, services, and preferred time." />
 <meta name="theme-color" content="#38b211" />
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <meta name="robots" content="index, follow" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="canonical" href="/book.html" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/style.css" />
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/site.css" />
 <link rel="stylesheet" href="css/booking.css" />
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<header class="nav scrolled" id="siteNav">
-  <div class="container nav-inner">
-    <a href="/" class="brand" aria-label="HMG by Salman home">
-      <span class="brand-logo" aria-hidden="true">
-        <span class="logo-cell"></span><span class="logo-cell"></span>
-        <span class="logo-cell"></span><span class="logo-cell"></span>
-      </span>
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a href="/" class="brand" translate="no" aria-label="HMG by Salman home">
+      <span class="brand-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
       <span class="brand-wordmark">
         <span class="brand-title">MEN</span>
-        <span class="brand-tag">GROOMING</span>
-        <span class="brand-sub">by Salman</span>
+        <span class="brand-tag">Grooming <span class="brand-sub">by Salman</span></span>
       </span>
     </a>
-    <nav class="nav-links">
+    <nav class="nav-links" aria-label="Main">
       <a href="/">Home</a>
-      <a href="/#services-section">Services</a>
+      <a href="/#story">Our Story</a>
+      <a href="services.html">Services</a>
       <a href="gallery.html">Gallery</a>
-      <a href="/#branches-section">Branches</a>
+      <a href="branches.html">Branches</a>
+      <a href="/#faq-section">FAQ</a>
     </nav>
     <div class="nav-actions">
-      <a href="/" class="btn btn--outline-light btn--sm">Back to Home</a>
-      <button class="burger" id="burgerBtn" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <a href="/" class="btn btn--ink btn--sm"><span class="btn-long">Back to </span>Home</a>
+      <button type="button" class="burger" id="burgerBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
     </div>
   </div>
 </header>
 
-<div class="drawer" id="drawer">
+<nav class="drawer" id="drawer" aria-label="Menu">
   <a href="/" data-drawer-link>Home</a>
-  <a href="/#services-section" data-drawer-link>Services</a>
+  <a href="/#story" data-drawer-link>Our Story</a>
+  <a href="services.html" data-drawer-link>Services</a>
   <a href="gallery.html" data-drawer-link>Gallery</a>
-  <a href="/#branches-section" data-drawer-link>Branches</a>
-  <a href="/" class="btn btn--primary">Back to Home</a>
-</div>
+  <a href="branches.html" data-drawer-link>Branches</a>
+  <a href="/#faq-section" data-drawer-link>FAQ</a>
+  <a href="/" class="btn btn--green">Back to Home</a>
+</nav>
 
-<section class="booking-hero">
-  <div class="container">
-    <div class="eyebrow">Book Now</div>
-    <h1>Book Your Appointment</h1>
-    <p>Choose your branch, pick your services, and select a time that works for you.</p>
-    <button type="button" class="link-btn" data-lookup-toggle>Already booked? Check your appointment status →</button>
-  </div>
-</section>
+<main id="main">
 
-<section class="section" style="padding:0;">
-  <div class="container">
-    <div class="lookup-panel" data-lookup-panel style="display:none;">
-      <h4>Find Your Booking</h4>
-      <div class="lookup-panel__row">
-        <div class="form-group">
-          <label for="lookup-number">Booking Number</label>
-          <input type="text" id="lookup-number" placeholder="HMG-20260823-001" />
+  <section class="page-head">
+    <div class="wrap">
+      <h1>Book Your Appointment</h1>
+      <p>Choose your branch, pick your services, and select a time that works for you.</p>
+      <button type="button" class="text-link lookup-toggle" data-lookup-toggle aria-expanded="false" aria-controls="lookupPanel">Already booked? Check your appointment status</button>
+
+      <form class="lookup-panel" id="lookupPanel" data-lookup-panel style="display:none;" novalidate>
+        <h2>Find Your Booking</h2>
+        <div class="lookup-panel__row">
+          <div class="form-group">
+            <label for="lookup-number">Booking Number</label>
+            <input type="text" id="lookup-number" name="bookingNumber" placeholder="HMG-20260823-001" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          </div>
+          <div class="form-group">
+            <label for="lookup-phone">Mobile Number</label>
+            <input type="tel" id="lookup-phone" name="lookupPhone" placeholder="03001234567" autocomplete="tel" />
+          </div>
+          <button type="submit" class="btn btn--ink" data-lookup-submit>Find Booking</button>
         </div>
-        <div class="form-group">
-          <label for="lookup-phone">Mobile Number</label>
-          <input type="tel" id="lookup-phone" placeholder="03001234567" />
-        </div>
-        <button type="button" class="btn btn--primary btn--sm" data-lookup-submit>Find Booking</button>
-      </div>
-      <p class="badge-error" data-lookup-error style="display:none;"></p>
-      <div class="summary-card" data-lookup-result style="display:none;"></div>
+        <p class="badge-error" data-lookup-error role="alert" style="display:none;"></p>
+        <div class="lookup-result" data-lookup-result aria-live="polite" style="display:none;"></div>
+      </form>
     </div>
+  </section>
+
+  <div class="bar" data-stepper>
+    <ol class="wrap stepper" aria-label="Booking steps">
+      <li class="stepper__item is-active" data-step-index="1"><span class="stepper__num">1</span> <span class="stepper__label">Branch</span></li>
+      <li class="stepper__item" data-step-index="2"><span class="stepper__num">2</span> <span class="stepper__label">Services</span></li>
+      <li class="stepper__item" data-step-index="3"><span class="stepper__num">3</span> <span class="stepper__label">Date</span></li>
+      <li class="stepper__item" data-step-index="4"><span class="stepper__num">4</span> <span class="stepper__label">Time</span></li>
+      <li class="stepper__item" data-step-index="5"><span class="stepper__num">5</span> <span class="stepper__label">Details</span></li>
+      <li class="stepper__item" data-step-index="6"><span class="stepper__num">6</span> <span class="stepper__label">Confirm</span></li>
+    </ol>
   </div>
-</section>
 
-<section class="section" style="padding:48px 0 120px;">
-  <div class="container">
-    <div class="booking-shell">
+  <section class="page-body">
+    <div class="wrap">
 
-      <div>
-        <div class="stepper" data-stepper>
-          <div class="stepper__item is-active" data-step-index="1"><span class="stepper__num">1</span> Branch</div>
-          <div class="stepper__item" data-step-index="2"><span class="stepper__num">2</span> Services</div>
-          <div class="stepper__item" data-step-index="3"><span class="stepper__num">3</span> Date</div>
-          <div class="stepper__item" data-step-index="4"><span class="stepper__num">4</span> Time</div>
-          <div class="stepper__item" data-step-index="5"><span class="stepper__num">5</span> Details</div>
-          <div class="stepper__item" data-step-index="6"><span class="stepper__num">6</span> Confirm</div>
-        </div>
-
-        <div data-error-banner style="display:none;" class="badge-error">
-          <span data-error-message></span>
-          <button type="button" class="btn btn--outline-light btn--sm" data-retry-btn>Try Again</button>
-        </div>
-
-        <div data-wizard>
-          <div class="step-panel is-active" data-step-panel="1">
-            <h3>Choose a Branch</h3>
-            <div class="option-list" data-branch-list></div>
-          </div>
-
-          <div class="step-panel" data-step-panel="2">
-            <h3>Choose Services</h3>
-            <div data-service-groups></div>
-          </div>
-
-          <div class="step-panel" data-step-panel="3">
-            <h3>Choose a Date</h3>
-            <div class="form-group">
-              <label for="booking-date">Date</label>
-              <input type="date" id="booking-date" data-date-input />
-              <p class="form-error" data-date-note></p>
-            </div>
-          </div>
-
-          <div class="step-panel" data-step-panel="4">
-            <h3>Choose a Time</h3>
-            <div data-slot-groups></div>
-            <p class="badge-error" data-slot-note></p>
-          </div>
-
-          <div class="step-panel" data-step-panel="5">
-            <h3>Your Details</h3>
-            <div class="form-group">
-              <label for="cust-name">Full Name</label>
-              <input type="text" id="cust-name" placeholder="e.g. Ali Raza" />
-              <p class="form-error"></p>
-            </div>
-            <div class="form-group">
-              <label for="cust-phone">Mobile Number</label>
-              <input type="tel" id="cust-phone" placeholder="03001234567" />
-              <p class="form-error"></p>
-            </div>
-            <div class="form-group">
-              <label for="cust-email">Email (optional)</label>
-              <input type="email" id="cust-email" placeholder="you@example.com" />
-              <p class="form-error"></p>
-            </div>
-            <div class="form-group">
-              <label for="cust-notes">Notes (optional)</label>
-              <textarea id="cust-notes" placeholder="Anything we should know?"></textarea>
-            </div>
-          </div>
-
-          <div class="step-panel" data-step-panel="6">
-            <h3>Review &amp; Confirm</h3>
-            <div class="summary-row"><dt>Branch</dt><dd data-review-branch></dd></div>
-            <div data-review-services></div>
-            <div class="summary-row"><dt>Date &amp; Time</dt><dd data-review-datetime></dd></div>
-            <div class="summary-row"><dt>Your Details</dt><dd data-review-customer></dd></div>
-            <div class="summary-row"><dt>Total</dt><dd data-review-total></dd></div>
-          </div>
-        </div>
-
-        <div class="step-actions" data-step-actions>
-          <button class="btn btn--outline-light btn--sm" data-back style="visibility:hidden;">Back</button>
-          <div style="flex:1;"></div>
-          <button class="btn btn--primary btn--sm" data-next>Continue</button>
+      <div class="success-screen" data-success-screen style="display:none;">
+        <h2 tabindex="-1" data-success-title>Appointment Requested</h2>
+        <p class="success-number">Booking #<span data-success-number></span></p>
+        <p data-success-meta></p>
+        <div class="success-actions">
+          <a href="#" target="_blank" rel="noopener" class="btn btn--ink" data-whatsapp-cta style="display:none;">Message us on WhatsApp</a>
+          <button type="button" class="btn btn--line" data-book-another>Book Another Appointment</button>
         </div>
       </div>
 
-      <aside class="summary-card" data-summary>
-        <div class="summary-card__label">Booking Summary</div>
-        <p class="summary-card__empty">Select a branch to begin.</p>
-      </aside>
+      <div class="booking-shell">
+        <div>
+          <div data-error-banner role="alert" style="display:none;" class="badge-error badge-error--banner">
+            <span data-error-message></span>
+            <button type="button" class="btn btn--line btn--sm" data-retry-btn>Try Again</button>
+          </div>
+
+          <div class="wizard" data-wizard>
+            <div class="step-panel is-active" data-step-panel="1">
+              <h2 tabindex="-1">Choose a Branch</h2>
+              <div class="option-list" role="radiogroup" aria-label="Branch" data-branch-list></div>
+            </div>
+
+            <div class="step-panel" data-step-panel="2">
+              <h2 tabindex="-1">Choose Services</h2>
+              <div data-service-groups></div>
+            </div>
+
+            <div class="step-panel" data-step-panel="3">
+              <h2 tabindex="-1">Choose a Date</h2>
+              <div class="form-group">
+                <label for="booking-date">Date</label>
+                <input type="date" id="booking-date" name="date" data-date-input />
+                <p class="form-error" data-date-note role="alert"></p>
+              </div>
+            </div>
+
+            <div class="step-panel" data-step-panel="4">
+              <h2 tabindex="-1">Choose a Time</h2>
+              <div data-slot-groups></div>
+              <p class="badge-error" data-slot-note role="alert"></p>
+            </div>
+
+            <div class="step-panel" data-step-panel="5">
+              <h2 tabindex="-1">Your Details</h2>
+              <div class="form-group">
+                <label for="cust-name">Full Name</label>
+                <input type="text" id="cust-name" name="name" placeholder="e.g. Ali Raza" autocomplete="name" aria-describedby="cust-name-err" />
+                <p class="form-error" id="cust-name-err"></p>
+              </div>
+              <div class="form-group">
+                <label for="cust-phone">Mobile Number</label>
+                <input type="tel" id="cust-phone" name="phone" placeholder="03001234567" autocomplete="tel" aria-describedby="cust-phone-err" />
+                <p class="form-error" id="cust-phone-err"></p>
+              </div>
+              <div class="form-group">
+                <label for="cust-email">Email (optional)</label>
+                <input type="email" id="cust-email" name="email" placeholder="you@example.com" autocomplete="email" spellcheck="false" aria-describedby="cust-email-err" />
+                <p class="form-error" id="cust-email-err"></p>
+              </div>
+              <div class="form-group">
+                <label for="cust-notes">Notes (optional)</label>
+                <textarea id="cust-notes" name="notes" autocomplete="off" rows="4" placeholder="Anything we should know?"></textarea>
+              </div>
+            </div>
+
+            <div class="step-panel" data-step-panel="6">
+              <h2 tabindex="-1">Review &amp; Confirm</h2>
+              <dl class="review">
+                <div class="summary-row"><dt>Branch</dt><dd data-review-branch></dd></div>
+              </dl>
+              <dl class="review" data-review-services></dl>
+              <dl class="review">
+                <div class="summary-row"><dt>Date &amp; Time</dt><dd data-review-datetime></dd></div>
+                <div class="summary-row"><dt>Your Details</dt><dd data-review-customer></dd></div>
+                <div class="summary-row summary-row--total"><dt>Total</dt><dd data-review-total></dd></div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="step-actions" data-step-actions>
+            <button type="button" class="btn btn--line" data-back style="visibility:hidden;">Back</button>
+            <button type="button" class="btn btn--ink" data-next>Continue</button>
+          </div>
+        </div>
+
+        <aside class="summary-card" data-summary aria-label="Your appointment so far">
+          <h2 class="summary-card__label">Booking Summary</h2>
+          <p class="summary-card__empty">Select a branch to begin.</p>
+        </aside>
+      </div>
 
     </div>
-  </div>
-</section>
+  </section>
 
-<div class="success-screen" data-success-screen style="display:none;">
-  <div class="success-icon">✓</div>
-  <h2 style="font-family:var(--font-display);">Appointment Requested</h2>
-  <p style="color:var(--hmg-ink-dim);margin-top:10px;">Booking #<span data-success-number></span></p>
-  <p style="color:var(--hmg-ink-dim);" data-success-meta></p>
-  <a href="#" target="_blank" class="btn btn--primary btn--sm" data-whatsapp-cta style="display:none;margin-top:16px;">Message us on WhatsApp</a>
-  <button type="button" class="btn btn--outline-light btn--sm" data-book-another style="margin-top:16px;">Book Another Appointment</button>
-</div>
+</main>
 
-<footer style="border-top:1px solid var(--hmg-line-on-dark); padding:32px 0;">
-  <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-    <p style="font-family:var(--font-mono);font-size:10.5px;color:var(--hmg-ink-faint);">© <span data-year></span> HMG by Salman</p>
-    <a href="/" style="font-family:var(--font-mono);font-size:10.5px;color:var(--hmg-ink-faint);">← Back to Home</a>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <span class="foot-name" translate="no">HMG <span>by Salman</span></span>
+        <p>Premium barbering, grooming and skincare for men in Sargodha.</p>
+      </div>
+      <div class="foot-col">
+        <h2>Contact</h2>
+        <a href="#" data-settings-whatsapp-link target="_blank" rel="noopener" hidden>WhatsApp Us</a>
+        <a href="#" data-settings-phone-link hidden>Call <span data-settings-phone>HMG</span></a>
+        <a href="#" data-settings-email hidden>Email</a>
+        <a href="#" data-settings-instagram target="_blank" rel="noopener" hidden>Instagram</a>
+      </div>
+      <div class="foot-col">
+        <h2>Explore</h2>
+        <a href="/">Home</a>
+        <a href="/#story">Our Story</a>
+        <a href="services.html">Services</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="branches.html">Branches</a>
+        <a href="/#faq-section">FAQ</a>
+      </div>
+      <div class="foot-col">
+        <h2>Visit</h2>
+        <p>Open daily</p>
+        <p>By appointment</p>
+        <a href="book.html" class="btn btn--green btn--sm">Book Appointment</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>© <span data-year></span> HMG by Salman. All rights reserved.</p>
+      <p>Sargodha, Pakistan</p>
+    </div>
   </div>
 </footer>
 

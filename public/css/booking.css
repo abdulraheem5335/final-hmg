@@ -1,37 +1,155 @@
-/* Booking page styles — Grooming Green (white + logo green), inherits from style.css */
-/* This file only adds booking-specific overrides. */
+/* Booking page only. Shared tokens and components are in site.css. */
 
-/* Option card radio/checkbox accent */
-.option-card input[type="radio"],
-.option-card input[type="checkbox"] {
-  accent-color: var(--hmg-gold);
-}
+/* Look up an existing booking -------------------------------------------- */
+.page-head { padding-block: clamp(32px, 4.5vw, 60px) clamp(20px, 3vw, 40px); }
+.page-head h1 { font-size: clamp(2.5rem, 11.2vw, 5.25rem); }
+.page-head p { max-width: 66ch; }
+.lookup-toggle { margin-top: 8px; padding-inline: 0; text-align: left; }
+.lookup-panel { max-width: 860px; margin-top: 18px; padding: 24px; background: var(--white); }
+.lookup-panel h2 { margin-bottom: 16px; font-size: 1.75rem; }
+.lookup-panel__row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+.lookup-panel__row .form-group { flex: 1 1 220px; }
+.lookup-panel .badge-error { margin: 16px 0 0; font-size: 1rem; }
+.lookup-result { margin-top: 22px; }
 
-/* Booking page hero section */
-.booking-hero {
-  padding: calc(var(--nav-h) + 60px) 0 48px;
-  border-bottom: 1px solid var(--hmg-line-on-dark);
+/* Steps, in the ink bar --------------------------------------------------- */
+.stepper { display: flex; align-items: center; min-height: 64px; margin-block: 0; list-style: none; }
+.stepper__item { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; color: var(--on-ink-soft); font-weight: 600; }
+.stepper__item:last-child { flex: 0 0 auto; }
+.stepper__item:not(:last-child)::after { content: ''; flex: 1; height: 2px; margin-right: 10px; background: var(--rule-on-ink); }
+.stepper__num {
+  display: grid; place-items: center; flex: none; width: 32px; height: 32px;
+  border: 2px solid var(--rule-on-ink); border-radius: var(--radius); line-height: 1;
 }
-.booking-hero h1 {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2rem, 4vw, 3rem);
-  color: var(--hmg-ink);
-}
-.booking-hero p { color: var(--hmg-ink-dim); margin-top: 10px; max-width: 480px; }
+.stepper__item.is-done, .stepper__item.is-active { color: var(--white); }
+.stepper__item.is-done .stepper__num { background: var(--green); border-color: var(--green); color: var(--ink); }
+.stepper__item.is-done:not(:last-child)::after { background: var(--green); }
+.stepper__item.is-active .stepper__num { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
 
-.link-btn {
-  background: none; border: none; padding: 0; margin-top: 16px;
-  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.04em;
-  color: var(--hmg-gold); cursor: pointer;
+/* Layout ------------------------------------------------------------------ */
+.booking-shell { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 40px clamp(32px, 5vw, 80px); align-items: start; }
+.wizard { scroll-margin-top: 28px; }
+.step-panel { display: none; }
+.step-panel.is-active { display: block; transition: opacity 200ms ease, transform 200ms var(--ease-out); }
+.slot-group { transition: opacity 160ms ease; }
+@starting-style {
+  .step-panel.is-active { opacity: 0; transform: translateY(var(--rise)); }
+  .slot-group { opacity: 0; }
 }
-.link-btn:hover { color: var(--hmg-gold-soft); text-decoration: underline; }
+.step-panel h2 { margin-bottom: 24px; font-size: clamp(2rem, 3.4vw, 2.875rem); }
+.step-panel h2:focus, .success-screen h2:focus { outline: none; }
+.step-panel h3 { margin: 28px 0 10px; font-size: 1.1875rem; font-weight: 700; line-height: 1.3; }
+[data-service-groups] > :first-child h3, [data-slot-groups] > :first-child h3 { margin-top: 0; }
 
-.lookup-panel {
-  border: 1px solid var(--hmg-line-on-dark); border-radius: 12px;
-  padding: 24px; margin: 24px 0 8px; max-width: 640px;
+/* Branch and service choices ---------------------------------------------- */
+.option-list { border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.option-card { display: flex; align-items: center; gap: 16px; padding: 16px 14px; cursor: pointer; transition: background-color 120ms ease; }
+.option-card + .option-card { border-top: 1px solid var(--rule); }
+.option-card input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+.option-card__body { flex: 1; min-width: 0; }
+.option-card__title { font-size: 1.125rem; font-weight: 700; line-height: 1.35; }
+.option-card__sub { color: var(--ink-soft); }
+.option-card__price, .summary-row dd, .summary-total { font-variant-numeric: tabular-nums; }
+.option-card__price { flex: none; font-weight: 700; white-space: nowrap; }
+.option-card.is-selected { background: var(--yellow); }
+.option-card.is-selected .option-card__sub { color: var(--ink); }
+.option-card:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.option-card input { scroll-margin-block: 64px; }
+.option-card input:focus-visible { outline: none; }
+@media (hover: hover) and (pointer: fine) { .option-card:not(.is-selected):hover { background: var(--pale); } }
+
+/* Times ------------------------------------------------------------------- */
+.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; }
+.slot-btn { min-height: 46px; padding: 0 6px; border: 2px solid var(--rule); border-radius: var(--radius); font-weight: 600; white-space: nowrap; transition: background-color 120ms ease, border-color 120ms ease, transform 160ms var(--ease-out); }
+.slot-btn:not(:disabled):active { transform: scale(var(--press)); }
+.slot-btn.is-selected { background: var(--yellow); border-color: var(--ink); }
+.slot-btn:disabled { border-color: transparent; background: var(--pale); color: #5a6e54; font-weight: 500; text-decoration: line-through; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) { .slot-btn:not(:disabled):hover { border-color: var(--ink); } }
+
+/* Fields ------------------------------------------------------------------ */
+.step-panel .form-group { max-width: 520px; }
+.form-group + .form-group { margin-top: 20px; }
+.lookup-panel .form-group + .form-group { margin-top: 0; }
+.form-group label { display: block; margin-bottom: 6px; font-weight: 700; }
+.form-group input, .form-group textarea {
+  display: block; width: 100%; min-height: 52px; padding: 12px 14px;
+  border: 2px solid var(--ink); border-radius: var(--radius); background: var(--white);
+  color: var(--ink); font: inherit; font-weight: 500;
 }
-.lookup-panel h4 { font-family: var(--font-display); margin: 0 0 14px; }
-.lookup-panel__row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
-.lookup-panel__row .form-group { flex: 1 1 200px; margin-bottom: 0; }
-.lookup-panel [data-lookup-result] { margin-top: 18px; position: static; }
+.form-group textarea { resize: vertical; }
+.form-group ::placeholder { color: #5a6e54; opacity: 1; }
+.has-error input { border-color: var(--danger); }
+.form-error { margin-top: 6px; color: var(--danger); font-weight: 600; }
+.badge-error { margin: 0 0 18px; padding: 12px 16px; border: 2px solid var(--danger); color: var(--danger); font-weight: 600; }
+.form-error.badge-error { margin: 12px 0 0; }
+.form-error:empty, .badge-error:empty { display: none; }
+[data-slot-note] { margin-top: 18px; }
+.badge-error--banner { align-items: center; justify-content: space-between; gap: 16px; }
+
+/* Back and Continue ------------------------------------------------------- */
+.step-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 32px; }
+.btn:disabled { opacity: 0.65; cursor: progress; }
+.loading-spinner { width: 16px; height: 16px; margin-right: 6px; border: 3px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 700ms linear infinite; }
+@keyframes spin { to { transform: rotate(1turn); } }
+
+/* Running summary: the green blade ---------------------------------------- */
+.summary-card {
+  --nx: 30px; --ny: 14px;
+  position: sticky; top: calc(var(--nav-h) + 64px + 28px);
+  padding: 40px 28px 38px; background: var(--green);
+  clip-path: polygon(
+    var(--nx) 0, calc(100% - var(--nx)) 0, calc(100% - var(--nx)) var(--ny), 100% var(--ny),
+    100% calc(100% - var(--ny)), calc(100% - var(--nx)) calc(100% - var(--ny)), calc(100% - var(--nx)) 100%,
+    var(--nx) 100%, var(--nx) calc(100% - var(--ny)), 0 calc(100% - var(--ny)), 0 var(--ny), var(--nx) var(--ny));
+}
+.summary-card__label { margin-bottom: 14px; font-size: 1.75rem; }
+.lookup-result .summary-card__label { font-size: 1.1875rem; font-weight: 700; }
+.summary-row { display: flex; justify-content: space-between; gap: 24px; padding: 11px 0; border-top: 1px solid var(--ink); }
+.summary-row dd { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.summary-total { display: flex; justify-content: space-between; gap: 24px; padding-top: 14px; border-top: 2px solid var(--ink); font-size: 1.25rem; font-weight: 800; }
+.review .summary-row { padding: 15px 0; border-color: var(--rule); }
+.review:first-of-type .summary-row, .review .summary-row--total { border-top: 2px solid var(--ink); }
+.review .summary-row--total { border-bottom: 2px solid var(--ink); font-size: 1.1875rem; }
+.review dt { color: var(--ink-soft); }
+
+/* Done -------------------------------------------------------------------- */
+.success-screen h2 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+/* The one moment worth a longer beat: three lines, each just after the last. */
+.success-screen > * { transition: opacity 360ms ease, transform 420ms var(--ease-out); }
+.success-screen > :nth-child(2) { transition-delay: 70ms; }
+.success-screen > :nth-child(3) { transition-delay: 120ms; }
+.success-screen > :nth-child(4) { transition-delay: 160ms; }
+@starting-style { .success-screen > * { opacity: 0; transform: translateY(calc(var(--rise) * 1.5)); } }
+.success-number { margin-top: 20px; font-size: 1.5rem; font-weight: 700; }
+.success-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+@media (max-width: 960px) {
+  /* Keeps a focused field clear of the fixed Back and Continue buttons. */
+  html { scroll-padding-bottom: 104px; }
+  .booking-shell { grid-template-columns: minmax(0, 1fr); }
+  .summary-card { position: static; }
+  .stepper__label { display: none; }
+  .stepper__item.is-active .stepper__label { display: inline; }
+  .stepper__item { gap: 8px; }
+  .stepper__item:not(:last-child)::after { margin-right: 8px; }
+  /* Long service lists: keep Continue within reach of the thumb. */
+  .step-actions {
+    position: sticky; bottom: 0; z-index: 300;
+    margin: 24px calc(var(--gutter) * -1) 0;
+    padding: 12px var(--gutter) calc(env(safe-area-inset-bottom, 0px) + 12px);
+    background: var(--white); border-top: 2px solid var(--ink);
+  }
+  .step-actions [data-next] { flex: 1; white-space: normal; }
+}
+@media (max-width: 480px) {
+  .option-card { gap: 12px; padding-inline: 8px; }
+  .step-actions .btn { padding-inline: 14px; }
+  .stepper__num { width: 28px; height: 28px; }
+  .stepper__item { gap: 5px; }
+  .stepper__item:not(:last-child)::after { margin-right: 5px; }
+  .lookup-panel { padding: 20px 16px; }
+  .lookup-panel__row .btn { width: 100%; }
+  .badge-error--banner { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 360px) { .stepper__num { width: 25px; height: 28px; } .stepper__item { font-size: 0.9375rem; } }
+@media (prefers-reduced-motion: reduce) { .loading-spinner { animation-duration: 1.6s; } }
