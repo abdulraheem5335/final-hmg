@@ -15,7 +15,7 @@
 
 | Customers book here | Staff manage it here |
 | --- | --- |
-| ![Picking a time on the booking page](docs/images/booking.png) | ![Admin dashboard with demo bookings](docs/images/admin.png) |
+| <img src="docs/images/booking.png" alt="Picking a time on the booking page" width="400"> | <img src="docs/images/admin.png" alt="Admin dashboard with demo bookings" width="400"> |
 
 ## What it does
 
@@ -41,7 +41,7 @@ You need [Node.js](https://nodejs.org) 18 or newer and a MongoDB database, eithe
 ```bash
 git clone https://github.com/abdulraheem5335/final-hmg.git
 cd final-hmg
-npm run install:server
+npm install --prefix server
 ```
 
 **2. Add your settings**
