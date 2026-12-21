@@ -1,5 +1,5 @@
 import { api, ApiRequestError } from './api.js';
-import { getSettings } from './main.js';
+import { getSettings, shortBranchName, branchTodayText, PLACEHOLDER_WHATSAPP } from './main.js';
 import { formatPrice, friendlyTime, friendlyDate, todayDateString, addDaysToDateString, escapeHtml } from './format.js';
 
 const PK_PHONE_RE = /^(\+92|0)3\d{9}$/;
@@ -85,34 +85,34 @@ function renderStepper() {
     const idx = Number(el.dataset.stepIndex);
     el.classList.toggle('is-active', idx === state.step);
     el.classList.toggle('is-done', idx < state.step);
+    if (idx === state.step) el.setAttribute('aria-current', 'step');
+    else el.removeAttribute('aria-current');
   });
 }
 
-function renderStepPanels() {
+/** `moved` is false on page load, so the page opens at the top as usual. */
+function renderStepPanels(moved) {
   qsa('[data-step-panel]').forEach((el) => {
     el.classList.toggle('is-active', Number(el.dataset.stepPanel) === state.step);
   });
   els.backBtn.style.visibility = state.step === 1 ? 'hidden' : 'visible';
   els.nextBtn.textContent = state.step === TOTAL_STEPS ? 'Confirm Appointment' : 'Continue';
-  window.scrollTo({ top: qs('[data-wizard]').offsetTop - 90, behavior: 'smooth' });
+  if (!moved) return;
+  els.wizard.scrollIntoView({ block: 'start' });
+  qs('.step-panel.is-active h2')?.focus({ preventScroll: true });
 }
 
 function renderBranchList() {
   if (!els.branchList) return;
   els.branchList.innerHTML = state.branches
     .map((b) => {
-      const today = b.today;
-      const sub = today
-        ? today.isClosed
-          ? 'Closed today'
-          : `Open today · ${friendlyTime(today.open)} – ${friendlyTime(today.close)}`
-        : b.address;
       return `
       <label class="option-card ${b._id === state.branchId ? 'is-selected' : ''}">
         <input type="radio" name="branch" value="${b._id}" ${b._id === state.branchId ? 'checked' : ''} />
         <div class="option-card__body">
-          <div class="option-card__title">${escapeHtml(b.name)}</div>
-          <div class="option-card__sub">${escapeHtml(b.address)}, ${escapeHtml(b.city)} · ${escapeHtml(sub)}</div>
+          <div class="option-card__title">${escapeHtml(shortBranchName(b.name))}</div>
+          <div class="option-card__sub">${escapeHtml(b.address)}</div>
+          <div class="option-card__sub">${branchTodayText(b)}</div>
         </div>
       </label>`;
     })
@@ -123,7 +123,7 @@ function renderBranchList() {
       state.branchId = input.value;
       state.date = null;
       state.startTime = null;
-      renderBranchList();
+      els.branchList.querySelectorAll('.option-card').forEach((c) => c.classList.toggle('is-selected', c.contains(input)));
       renderSummary();
     });
   });
@@ -141,7 +141,7 @@ function renderServiceGroups() {
       const items = state.services.filter((s) => s.category === cat);
       return `
       <div class="service-category-group">
-        <h4>${cat}</h4>
+        <h3>${cat}</h3>
         <div class="option-list">
           ${items
             .map(
@@ -150,7 +150,8 @@ function renderServiceGroups() {
               <input type="checkbox" name="service" value="${s._id}" ${state.selectedServiceIds.has(s._id) ? 'checked' : ''} />
               <div class="option-card__body">
                 <div class="option-card__title">${escapeHtml(s.name)}</div>
-                <div class="option-card__sub">${escapeHtml(s.description || '')} · ${s.duration} min</div>
+                ${s.description ? `<div class="option-card__sub">${escapeHtml(s.description)}</div>` : ''}
+                <div class="option-card__sub">${s.duration} min</div>
               </div>
               <div class="option-card__price">${formatPrice(s.price, settings.currency)}</div>
             </label>`
@@ -166,7 +167,7 @@ function renderServiceGroups() {
       if (input.checked) state.selectedServiceIds.add(input.value);
       else state.selectedServiceIds.delete(input.value);
       state.startTime = null;
-      renderServiceGroups();
+      input.closest('.option-card').classList.toggle('is-selected', input.checked);
       renderSummary();
     });
   });
@@ -251,11 +252,11 @@ async function loadAvailabilityAndRenderSlots() {
       .map(
         ([label, slots]) => `
       <div class="slot-group">
-        <h4>${label}</h4>
+        <h3>${label}</h3>
         <div class="slot-grid">
           ${slots
             .map(
-              (s) => `<button type="button" class="slot-btn ${s.time === state.startTime ? 'is-selected' : ''}" data-time="${s.time}" ${s.available ? '' : 'disabled'}>${friendlyTime(s.time)}</button>`
+              (s) => `<button type="button" class="slot-btn ${s.time === state.startTime ? 'is-selected' : ''}" aria-pressed="${s.time === state.startTime}" data-time="${s.time}" ${s.available ? '' : 'disabled'}>${friendlyTime(s.time)}</button>`
             )
             .join('')}
         </div>
@@ -266,8 +267,11 @@ async function loadAvailabilityAndRenderSlots() {
     els.slotGroups.querySelectorAll('.slot-btn:not(:disabled)').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.startTime = btn.dataset.time;
-        els.slotGroups.querySelectorAll('.slot-btn').forEach((b) => b.classList.remove('is-selected'));
-        btn.classList.add('is-selected');
+        els.slotGroups.querySelectorAll('.slot-btn').forEach((b) => {
+          b.classList.toggle('is-selected', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        els.slotNote.textContent = '';
         renderSummary();
       });
     });
@@ -284,20 +288,20 @@ function renderSummary() {
   const services = selectedServices();
 
   if (!branch && !services.length) {
-    els.summary.innerHTML = `<div class="summary-card__label">Your Appointment</div><p class="summary-card__empty">Choose a branch and services to see your summary here.</p>`;
+    els.summary.innerHTML = `<h2 class="summary-card__label">Your Appointment</h2><p class="summary-card__empty">Choose a branch and services to see your summary here.</p>`;
     return;
   }
 
   const rows = [];
-  if (branch) rows.push(`<div class="summary-row"><dt>Branch</dt><dd>${escapeHtml(branch.name)}</dd></div>`);
+  if (branch) rows.push(`<div class="summary-row"><dt>Branch</dt><dd>${escapeHtml(shortBranchName(branch.name))}</dd></div>`);
   services.forEach((s) => rows.push(`<div class="summary-row"><dt>${escapeHtml(s.name)}</dt><dd>${formatPrice(s.price, state.settings.currency)}</dd></div>`));
   if (state.date) rows.push(`<div class="summary-row"><dt>Date</dt><dd>${friendlyDate(state.date)}</dd></div>`);
   if (state.startTime) rows.push(`<div class="summary-row"><dt>Time</dt><dd>${friendlyTime(state.startTime)}</dd></div>`);
   if (services.length) rows.push(`<div class="summary-row"><dt>Duration</dt><dd>${totalDuration()} min</dd></div>`);
 
   els.summary.innerHTML = `
-    <div class="summary-card__label">Your Appointment</div>
-    <dl style="margin:0;">${rows.join('')}</dl>
+    <h2 class="summary-card__label">Your Appointment</h2>
+    <dl>${rows.join('')}</dl>
     ${services.length ? `<div class="summary-total"><span>Total</span><span>${formatPrice(totalPrice(), state.settings.currency)}</span></div>` : ''}
   `;
 }
@@ -308,7 +312,7 @@ function renderReview() {
   if (els.reviewBranch) els.reviewBranch.textContent = branch ? branch.name : '';
   if (els.reviewServices) {
     els.reviewServices.innerHTML = services
-      .map((s) => `<div class="review-service-row"><span>${escapeHtml(s.name)}</span><span>${formatPrice(s.price, state.settings.currency)}</span></div>`)
+      .map((s) => `<div class="summary-row"><dt>${escapeHtml(s.name)}</dt><dd>${formatPrice(s.price, state.settings.currency)}</dd></div>`)
       .join('');
   }
   if (els.reviewDatetime) {
@@ -329,9 +333,11 @@ function setFieldError(fieldEl, message) {
   const errEl = group.querySelector('.form-error');
   if (message) {
     group.classList.add('has-error');
+    fieldEl.setAttribute('aria-invalid', 'true');
     if (errEl) errEl.textContent = message;
   } else {
     group.classList.remove('has-error');
+    fieldEl.removeAttribute('aria-invalid');
     if (errEl) errEl.textContent = '';
   }
 }
@@ -368,6 +374,7 @@ function validateStep(step) {
     if (state.customer.name.length < 2) { setFieldError(els.custName, 'Enter your full name.'); ok = false; } else setFieldError(els.custName, null);
     if (!PK_PHONE_RE.test(state.customer.phone)) { setFieldError(els.custPhone, 'Enter a valid Pakistani mobile number, e.g. 03001234567.'); ok = false; } else setFieldError(els.custPhone, null);
     if (state.customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.customer.email)) { setFieldError(els.custEmail, 'Enter a valid email address.'); ok = false; } else setFieldError(els.custEmail, null);
+    if (!ok) qs('.has-error input')?.focus();
     return ok;
   }
   return true;
@@ -379,17 +386,19 @@ function showInlineNote(container, message) {
   if (!note) {
     note = document.createElement('p');
     note.className = 'inline-note badge-error';
+    note.setAttribute('role', 'alert');
     container.parentElement.insertBefore(note, container);
   }
   note.textContent = message;
-  setTimeout(() => note.remove(), 3500);
+  // The note stays until the visitor makes a choice.
+  container.addEventListener('change', () => note.remove(), { once: true });
 }
 
 // --- navigation --------------------------------------------------------
-async function goToStep(step) {
+async function goToStep(step, { moved = true } = {}) {
   state.step = step;
   renderStepper();
-  renderStepPanels();
+  renderStepPanels(moved);
   if (step === 4) await loadAvailabilityAndRenderSlots();
   if (step === 6) renderReview();
 }
@@ -416,8 +425,8 @@ function hideError() {
 function showError(message) {
   if (!els.errorBanner) return;
   els.errorMessage.textContent = message;
-  els.errorBanner.style.display = 'block';
-  els.errorBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  els.errorBanner.style.display = 'flex';
+  els.errorBanner.scrollIntoView({ block: 'center' });
 }
 
 async function submitBooking() {
@@ -441,19 +450,21 @@ async function submitBooking() {
     showSuccess(data, branchName);
   } catch (err) {
     if (err instanceof ApiRequestError && err.code === 'SLOT_CONFLICT') {
-      showError("That time slot was just taken by another booking. We've refreshed the available times below — please choose another.");
+      state.startTime = null;
+      renderSummary();
       await goToStep(4);
+      showError("That time slot was just taken by another booking. We’ve refreshed the available times below — please choose another.");
       return;
     }
     showError(
       err instanceof ApiRequestError
-        ? `We couldn't complete your booking. ${err.message}`
-        : "We couldn't complete your booking. Please try again or contact HMG on WhatsApp."
+        ? `We couldn’t complete your booking. ${err.message}`
+        : "We couldn’t complete your booking. Please try again or call us."
     );
   } finally {
     state.submitting = false;
     els.nextBtn.disabled = false;
-    els.nextBtn.textContent = 'Confirm Appointment';
+    els.nextBtn.textContent = state.step === TOTAL_STEPS ? 'Confirm Appointment' : 'Continue';
   }
 }
 
@@ -470,13 +481,15 @@ function showSuccess(data, branchName) {
   els.successScreen.style.display = 'block';
   els.successNumber.textContent = data.booking.bookingNumber;
   els.successMeta.textContent = `${branchName || ''} · ${data.dateLabel} · ${friendlyTime(data.booking.startTime)}`;
-  if (data.whatsappLink && els.whatsappCta) {
+  // The server builds this link with a stand-in number until a real one is set.
+  if (data.whatsappLink && !data.whatsappLink.includes(PLACEHOLDER_WHATSAPP) && els.whatsappCta) {
     els.whatsappCta.href = data.whatsappLink;
     els.whatsappCta.style.display = 'inline-flex';
   } else if (els.whatsappCta) {
     els.whatsappCta.style.display = 'none';
   }
-  els.successScreen.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  els.successScreen.scrollIntoView({ block: 'start' });
+  qs('[data-success-title]')?.focus({ preventScroll: true });
 }
 
 // --- persistence across refresh --------------------------------------
@@ -543,7 +556,7 @@ async function handleLookupSubmit() {
     renderLookupResult(data);
   } catch (err) {
     els.lookupError.textContent =
-      err instanceof ApiRequestError ? err.message : "We couldn't complete that lookup. Please try again.";
+      err instanceof ApiRequestError ? err.message : "We couldn’t complete that lookup. Please try again.";
     els.lookupError.style.display = 'block';
   } finally {
     els.lookupSubmit.disabled = false;
@@ -554,11 +567,13 @@ async function handleLookupSubmit() {
 function renderLookupResult(data) {
   const b = data.booking;
   els.lookupResult.innerHTML = `
-    <div class="summary-card__label">Booking ${escapeHtml(b.bookingNumber)}</div>
+    <h3 class="summary-card__label">Booking ${escapeHtml(b.bookingNumber)}</h3>
+    <dl>
     <div class="summary-row"><dt>Status</dt><dd>${escapeHtml(STATUS_LABELS[b.status] || b.status)}</dd></div>
     <div class="summary-row"><dt>Branch</dt><dd>${escapeHtml(b.branch?.name || '')}</dd></div>
     <div class="summary-row"><dt>Date &amp; Time</dt><dd>${friendlyDate(b.date)} · ${friendlyTime(b.startTime)}</dd></div>
     <div class="summary-row"><dt>Services</dt><dd>${b.services.map((s) => escapeHtml(s.name)).join(', ')}</dd></div>
+    </dl>
     <div class="summary-total"><span>Total</span><span>${formatPrice(b.totalPrice, state.settings?.currency)}</span></div>
   `;
   els.lookupResult.style.display = 'block';
@@ -582,9 +597,22 @@ async function init() {
     els.lookupToggle.addEventListener('click', () => {
       const showing = els.lookupPanel.style.display !== 'none';
       els.lookupPanel.style.display = showing ? 'none' : 'block';
+      els.lookupToggle.setAttribute('aria-expanded', String(!showing));
+      if (!showing) els.lookupNumber.focus();
     });
   }
-  if (els.lookupSubmit) els.lookupSubmit.addEventListener('click', handleLookupSubmit);
+  if (els.lookupPanel) {
+    els.lookupPanel.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleLookupSubmit();
+    });
+  }
+
+  // Typed details are lost on leaving, so ask first. Not once the booking is made.
+  window.addEventListener('beforeunload', (e) => {
+    const booked = els.successScreen.style.display !== 'none';
+    if (!booked && (els.custName.value.trim() || els.custPhone.value.trim())) e.preventDefault();
+  });
 
   // If the user just booked and refreshed (or their browser restored the
   // tab), show the same success screen straight away instead of the
@@ -601,23 +629,41 @@ async function init() {
     state.services = servicesRes.data;
     state.settings = settings;
   } catch {
-    els.wizard.innerHTML = '<p class="state-msg">We couldn\u2019t load booking details right now. Please refresh the page or message us on WhatsApp.</p>';
+    els.wizard.innerHTML = '<p class="state-msg">We couldn\u2019t load booking details right now. Please refresh the page or call us.</p>';
     return;
   }
 
-  // Deep-link preselection from services.html / branches.html
+  // Deep-link preselection from services.html / branches.html, plus a date and
+  // time when the visitor comes from the home page booking starter.
   const params = new URLSearchParams(window.location.search);
   const preBranch = params.get('branch');
   const preService = params.get('service');
   if (preBranch && state.branches.some((b) => b._id === preBranch)) state.branchId = preBranch;
   if (preService && state.services.some((s) => s._id === preService)) state.selectedServiceIds.add(preService);
 
+  const preDate = params.get('date');
+  const hasPreDate = Boolean(state.branchId && state.selectedServiceIds.size && /^\d{4}-\d{2}-\d{2}$/.test(preDate || '') && preDate >= todayDateString());
+  if (hasPreDate) {
+    state.date = preDate;
+    state.startTime = params.get('time') || null;
+  }
+
   renderBranchList();
   renderServiceGroups();
   renderDateStep();
   renderSummary();
 
-  await goToStep(preBranch ? 2 : 1);
+  if (!hasPreDate) {
+    await goToStep(state.branchId ? 2 : 1, { moved: false });
+    return;
+  }
+  await goToStep(4, { moved: false });
+  // Drop the time if someone else has booked it since the home page loaded.
+  if (state.startTime && !els.slotGroups.querySelector('.slot-btn.is-selected:not(:disabled)')) {
+    state.startTime = null;
+    renderSummary();
+    if (!els.slotNote.textContent) els.slotNote.textContent = 'That time is no longer free. Please choose another.';
+  }
 }
 
 document.addEventListener('DOMContentLoaded', init);

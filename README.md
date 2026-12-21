@@ -25,9 +25,9 @@ hmg-by-salman/
 │   └── server.js         entrypoint (connects Mongo, then listens)
 │
 ├── public/               Customer-facing site — plain HTML/CSS/JS, no build step
-│   ├── index.html, services.html, branches.html, book.html
-│   ├── css/               style.css (design system), booking.css (wizard)
-│   └── js/                api.js, format.js, main.js, services.js, branches.js, booking.js
+│   ├── index.html, services.html, branches.html, gallery.html, book.html
+│   ├── css/               site.css (design system), booking.css (wizard)
+│   └── js/                api.js, format.js, main.js, home.js, services.js, branches.js, gallery.js, booking.js
 │
 ├── admin/                Staff dashboard — plain HTML/CSS/JS, no build step
 │   ├── login.html, index.html (dashboard home), bookings.html, calendar.html,

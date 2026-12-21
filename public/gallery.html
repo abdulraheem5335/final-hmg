@@ -2,73 +2,108 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Gallery — HMG by Salman</title>
 <meta name="description" content="Browse real haircuts, fades, beard work, shaves, and branch interiors from HMG by Salman in Sargodha." />
 <meta name="theme-color" content="#38b211" />
-    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <meta name="robots" content="index, follow" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="canonical" href="/gallery.html" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/style.css" />
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/site.css" />
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
-<header class="nav scrolled" id="siteNav">
-  <div class="container nav-inner">
-    <a href="/" class="brand" aria-label="HMG by Salman home">
-      <span class="brand-logo" aria-hidden="true">
-        <span class="logo-cell"></span><span class="logo-cell"></span>
-        <span class="logo-cell"></span><span class="logo-cell"></span>
-      </span>
+<header class="nav" id="siteNav">
+  <div class="wrap nav-inner">
+    <a href="/" class="brand" translate="no" aria-label="HMG by Salman home">
+      <span class="brand-logo" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
       <span class="brand-wordmark">
         <span class="brand-title">MEN</span>
-        <span class="brand-tag">GROOMING</span>
-        <span class="brand-sub">by Salman</span>
+        <span class="brand-tag">Grooming <span class="brand-sub">by Salman</span></span>
       </span>
     </a>
-    <nav class="nav-links">
+    <nav class="nav-links" aria-label="Main">
       <a href="/">Home</a>
-      <a href="/#services-section">Services</a>
-      <a href="/#branches-section">Branches</a>
+      <a href="/#story">Our Story</a>
+      <a href="services.html">Services</a>
+      <a href="gallery.html" aria-current="page">Gallery</a>
+      <a href="branches.html">Branches</a>
+      <a href="/#faq-section">FAQ</a>
     </nav>
     <div class="nav-actions">
-      <a href="book.html" class="btn btn--primary btn--sm">Book Appointment</a>
-      <button class="burger" id="burgerBtn" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <a href="book.html" class="btn btn--ink btn--sm">Book<span class="btn-long"> Appointment</span></a>
+      <button type="button" class="burger" id="burgerBtn" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
     </div>
   </div>
 </header>
 
-<div class="drawer" id="drawer">
+<nav class="drawer" id="drawer" aria-label="Menu">
   <a href="/" data-drawer-link>Home</a>
-  <a href="/#services-section" data-drawer-link>Services</a>
-  <a href="/#branches-section" data-drawer-link>Branches</a>
-  <a href="book.html" class="btn btn--primary">Book Appointment</a>
-</div>
+  <a href="/#story" data-drawer-link>Our Story</a>
+  <a href="services.html" data-drawer-link>Services</a>
+  <a href="gallery.html" aria-current="page" data-drawer-link>Gallery</a>
+  <a href="branches.html" data-drawer-link>Branches</a>
+  <a href="/#faq-section" data-drawer-link>FAQ</a>
+  <a href="book.html" class="btn btn--green">Book Appointment</a>
+</nav>
 
-<section class="booking-hero">
-  <div class="container">
-    <div class="eyebrow">Our Work</div>
-    <h1>Gallery</h1>
-    <p>Real haircuts, fades, beard work, and shaves from our chairs — plus a look inside our branches.</p>
-  </div>
-</section>
+<main id="main">
 
-<section class="section" style="padding:48px 0 120px;">
-  <div class="container">
-    <div class="filter-row" data-category-tabs></div>
-    <div class="gallery-grid" data-gallery-grid style="margin-top:32px;">
-      <p class="state-msg">Loading gallery…</p>
+  <section class="page-head">
+    <div class="wrap">
+      <h1>Gallery</h1>
+      <p>Real haircuts, fades, beard work, and shaves from our chairs — plus a look inside our branches.</p>
     </div>
-  </div>
-</section>
+  </section>
 
-<footer style="border-top:1px solid var(--hmg-line-on-dark); padding:32px 0;">
-  <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-    <p style="font-family:var(--font-mono);font-size:10.5px;color:var(--hmg-ink-faint);">© <span data-year></span> HMG by Salman</p>
-    <a href="/" style="font-family:var(--font-mono);font-size:10.5px;color:var(--hmg-ink-faint);">← Back to Home</a>
+  <div class="bar">
+    <div class="wrap bar-row" role="group" aria-label="Show photos by type" data-category-tabs></div>
+  </div>
+
+  <section class="page-body" data-list>
+    <div class="wrap"><div class="shots shots--all" data-gallery-grid><p class="state-msg">Loading gallery…</p></div></div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <span class="foot-name" translate="no">HMG <span>by Salman</span></span>
+        <p>Premium barbering, grooming and skincare for men in Sargodha.</p>
+      </div>
+      <div class="foot-col">
+        <h2>Contact</h2>
+        <a href="#" data-settings-whatsapp-link target="_blank" rel="noopener" hidden>WhatsApp Us</a>
+        <a href="#" data-settings-phone-link hidden>Call <span data-settings-phone>HMG</span></a>
+        <a href="#" data-settings-email hidden>Email</a>
+        <a href="#" data-settings-instagram target="_blank" rel="noopener" hidden>Instagram</a>
+      </div>
+      <div class="foot-col">
+        <h2>Explore</h2>
+        <a href="/">Home</a>
+        <a href="/#story">Our Story</a>
+        <a href="services.html">Services</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="branches.html">Branches</a>
+        <a href="/#faq-section">FAQ</a>
+      </div>
+      <div class="foot-col">
+        <h2>Visit</h2>
+        <p>Open daily</p>
+        <p>By appointment</p>
+        <a href="book.html" class="btn btn--green btn--sm">Book Appointment</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <p>© <span data-year></span> HMG by Salman. All rights reserved.</p>
+      <p>Sargodha, Pakistan</p>
+    </div>
   </div>
 </footer>
 
