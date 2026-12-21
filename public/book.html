@@ -57,8 +57,10 @@
   <section class="page-head">
     <div class="wrap">
       <h1>Book Your Appointment</h1>
-      <p>Choose your branch, pick your services, and select a time that works for you.</p>
-      <button type="button" class="text-link lookup-toggle" data-lookup-toggle aria-expanded="false" aria-controls="lookupPanel">Already booked? Check your appointment status</button>
+      <div class="book-intro">
+        <p>Choose your branch, pick your services, and select a time that works for you.</p>
+        <button type="button" class="text-link lookup-toggle" data-lookup-toggle aria-expanded="false" aria-controls="lookupPanel">Already booked? Check your appointment status</button>
+      </div>
 
       <form class="lookup-panel" id="lookupPanel" data-lookup-panel style="display:none;" novalidate>
         <h2>Find Your Booking</h2>
@@ -81,12 +83,12 @@
 
   <div class="bar" data-stepper>
     <ol class="wrap stepper" aria-label="Booking steps">
-      <li class="stepper__item is-active" data-step-index="1"><span class="stepper__num">1</span> <span class="stepper__label">Branch</span></li>
-      <li class="stepper__item" data-step-index="2"><span class="stepper__num">2</span> <span class="stepper__label">Services</span></li>
-      <li class="stepper__item" data-step-index="3"><span class="stepper__num">3</span> <span class="stepper__label">Date</span></li>
-      <li class="stepper__item" data-step-index="4"><span class="stepper__num">4</span> <span class="stepper__label">Time</span></li>
-      <li class="stepper__item" data-step-index="5"><span class="stepper__num">5</span> <span class="stepper__label">Details</span></li>
-      <li class="stepper__item" data-step-index="6"><span class="stepper__num">6</span> <span class="stepper__label">Confirm</span></li>
+      <li class="stepper__item is-active" data-step-index="1"><button type="button" class="stepper__btn" aria-label="Step 1, Branch" disabled><span class="stepper__num">1</span><span class="stepper__label">Branch</span></button></li>
+      <li class="stepper__item" data-step-index="2"><button type="button" class="stepper__btn" aria-label="Step 2, Services" disabled><span class="stepper__num">2</span><span class="stepper__label">Services</span></button></li>
+      <li class="stepper__item" data-step-index="3"><button type="button" class="stepper__btn" aria-label="Step 3, Date" disabled><span class="stepper__num">3</span><span class="stepper__label">Date</span></button></li>
+      <li class="stepper__item" data-step-index="4"><button type="button" class="stepper__btn" aria-label="Step 4, Time" disabled><span class="stepper__num">4</span><span class="stepper__label">Time</span></button></li>
+      <li class="stepper__item" data-step-index="5"><button type="button" class="stepper__btn" aria-label="Step 5, Details" disabled><span class="stepper__num">5</span><span class="stepper__label">Details</span></button></li>
+      <li class="stepper__item" data-step-index="6"><button type="button" class="stepper__btn" aria-label="Step 6, Confirm" disabled><span class="stepper__num">6</span><span class="stepper__label">Confirm</span></button></li>
     </ol>
   </div>
 
@@ -97,6 +99,7 @@
         <h2 tabindex="-1" data-success-title>Appointment Requested</h2>
         <p class="success-number">Booking #<span data-success-number></span></p>
         <p data-success-meta></p>
+        <p>Keep your booking number. With your mobile number, it lets you check this appointment here at any time.</p>
         <div class="success-actions">
           <a href="#" target="_blank" rel="noopener" class="btn btn--ink" data-whatsapp-cta style="display:none;">Message us on WhatsApp</a>
           <button type="button" class="btn btn--line" data-book-another>Book Another Appointment</button>
@@ -118,26 +121,32 @@
 
             <div class="step-panel" data-step-panel="2">
               <h2 tabindex="-1">Choose Services</h2>
+              <p class="step-lead">Pick one or more. We’ll find a time that fits them all.</p>
               <div data-service-groups></div>
             </div>
 
             <div class="step-panel" data-step-panel="3">
               <h2 tabindex="-1">Choose a Date</h2>
-              <div class="form-group">
-                <label for="booking-date">Date</label>
-                <input type="date" id="booking-date" name="date" data-date-input />
-                <p class="form-error" data-date-note role="alert"></p>
-              </div>
+              <p class="step-lead" data-date-lead></p>
+              <div data-date-grid></div>
             </div>
 
             <div class="step-panel" data-step-panel="4">
               <h2 tabindex="-1">Choose a Time</h2>
-              <div data-slot-groups></div>
+              <p class="step-lead" data-slot-lead></p>
+              <div class="day-switch">
+                <button type="button" class="day-switch__btn" data-day-prev aria-label="Previous day"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+                <p data-day-label aria-live="polite"></p>
+                <button type="button" class="day-switch__btn" data-day-next aria-label="Next day"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
+              </div>
               <p class="badge-error" data-slot-note role="alert"></p>
+              <div data-slot-groups></div>
             </div>
 
             <div class="step-panel" data-step-panel="5">
               <h2 tabindex="-1">Your Details</h2>
+              <p class="step-lead">With your mobile number and booking number you can check this appointment later.</p>
+              <div class="detail-fields">
               <div class="form-group">
                 <label for="cust-name">Full Name</label>
                 <input type="text" id="cust-name" name="name" placeholder="e.g. Ali Raza" autocomplete="name" aria-describedby="cust-name-err" />
@@ -149,33 +158,37 @@
                 <p class="form-error" id="cust-phone-err"></p>
               </div>
               <div class="form-group">
-                <label for="cust-email">Email (optional)</label>
+                <label for="cust-email">Email <span class="optional">(optional)</span></label>
                 <input type="email" id="cust-email" name="email" placeholder="you@example.com" autocomplete="email" spellcheck="false" aria-describedby="cust-email-err" />
                 <p class="form-error" id="cust-email-err"></p>
               </div>
               <div class="form-group">
-                <label for="cust-notes">Notes (optional)</label>
-                <textarea id="cust-notes" name="notes" autocomplete="off" rows="4" placeholder="Anything we should know?"></textarea>
+                <label for="cust-notes">Notes <span class="optional">(optional)</span></label>
+                <textarea id="cust-notes" name="notes" autocomplete="off" rows="3" placeholder="Anything we should know?"></textarea>
+              </div>
               </div>
             </div>
 
             <div class="step-panel" data-step-panel="6">
               <h2 tabindex="-1">Review &amp; Confirm</h2>
-              <dl class="review">
-                <div class="summary-row"><dt>Branch</dt><dd data-review-branch></dd></div>
-              </dl>
-              <dl class="review" data-review-services></dl>
-              <dl class="review">
-                <div class="summary-row"><dt>Date &amp; Time</dt><dd data-review-datetime></dd></div>
-                <div class="summary-row"><dt>Your Details</dt><dd data-review-customer></dd></div>
-                <div class="summary-row summary-row--total"><dt>Total</dt><dd data-review-total></dd></div>
-              </dl>
+              <div class="ticket">
+                <p class="ticket-when" data-review-datetime></p>
+                <p class="ticket-changes"><button type="button" class="change" data-goto="3" aria-label="Change date">Change Date</button> <button type="button" class="change" data-goto="4" aria-label="Change time">Change Time</button></p>
+                <dl>
+                  <div class="ticket-row"><dt>Branch</dt><dd data-review-branch></dd><dd><button type="button" class="change" data-goto="1" aria-label="Change branch">Change</button></dd></div>
+                  <div class="ticket-row"><dt>Services</dt><dd data-review-services></dd><dd><button type="button" class="change" data-goto="2" aria-label="Change services">Change</button></dd></div>
+                  <div class="ticket-row"><dt>Your Details</dt><dd data-review-customer></dd><dd><button type="button" class="change" data-goto="5" aria-label="Change your details">Change</button></dd></div>
+                  <div class="ticket-row ticket-row--total"><dt>Total</dt><dd data-review-total></dd></div>
+                </dl>
+              </div>
+              <p class="step-lead ticket-policy" data-review-policy></p>
             </div>
           </div>
 
           <div class="step-actions" data-step-actions>
+            <p class="bar-summary" data-bar-summary hidden></p>
             <button type="button" class="btn btn--line" data-back style="visibility:hidden;">Back</button>
-            <button type="button" class="btn btn--ink" data-next>Continue</button>
+            <button type="button" class="btn btn--ink" data-next>Next: Services</button>
           </div>
         </div>
 

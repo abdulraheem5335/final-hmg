@@ -1,8 +1,9 @@
 import { api, ApiRequestError } from './api.js';
-import { getSettings, shortBranchName, branchTodayText, PLACEHOLDER_WHATSAPP } from './main.js';
+import { getSettings, shortBranchName, groupServices, branchTodayText, PLACEHOLDER_WHATSAPP } from './main.js';
 import { formatPrice, friendlyTime, friendlyDate, todayDateString, addDaysToDateString, escapeHtml } from './format.js';
 
 const PK_PHONE_RE = /^(\+92|0)3\d{9}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TOTAL_STEPS = 6;
 
 const state = {
@@ -18,6 +19,7 @@ const state = {
   notes: '',
   availability: null,
   submitting: false,
+  editing: false, // changing something from the review, so go straight back to it
 };
 
 const els = {};
@@ -26,6 +28,7 @@ function qs(sel) { return document.querySelector(sel); }
 function qsa(sel) { return Array.from(document.querySelectorAll(sel)); }
 
 function cacheEls() {
+  els.shell = qs('.booking-shell');
   els.wizard = qs('[data-wizard]');
   els.stepper = qs('[data-stepper]');
   els.stepActions = qs('[data-step-actions]');
@@ -44,8 +47,12 @@ function cacheEls() {
 
   els.branchList = qs('[data-branch-list]');
   els.serviceGroups = qs('[data-service-groups]');
-  els.dateInput = qs('[data-date-input]');
-  els.dateNote = qs('[data-date-note]');
+  els.dateGrid = qs('[data-date-grid]');
+  els.dateLead = qs('[data-date-lead]');
+  els.dayLabel = qs('[data-day-label]');
+  els.dayPrev = qs('[data-day-prev]');
+  els.dayNext = qs('[data-day-next]');
+  els.slotLead = qs('[data-slot-lead]');
   els.slotGroups = qs('[data-slot-groups]');
   els.slotNote = qs('[data-slot-note]');
 
@@ -55,12 +62,14 @@ function cacheEls() {
   els.custNotes = qs('#cust-notes');
 
   els.summary = qs('[data-summary]');
+  els.barSummary = qs('[data-bar-summary]');
 
   els.reviewBranch = qs('[data-review-branch]');
   els.reviewServices = qs('[data-review-services]');
   els.reviewDatetime = qs('[data-review-datetime]');
   els.reviewCustomer = qs('[data-review-customer]');
   els.reviewTotal = qs('[data-review-total]');
+  els.reviewPolicy = qs('[data-review-policy]');
 
   els.backBtn = qs('[data-back]');
   els.nextBtn = qs('[data-next]');
@@ -79,15 +88,83 @@ function totalDuration() { return selectedServices().reduce((sum, s) => sum + s.
 function totalPrice() { return selectedServices().reduce((sum, s) => sum + s.price, 0); }
 function selectedBranch() { return state.branches.find((b) => b._id === state.branchId) || null; }
 
+function lastBookableDate() {
+  return addDaysToDateString(todayDateString(), state.settings?.bookingRules?.maxAdvanceDays ?? 30);
+}
+
+function weekdayOf(dateStr) {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
+function isClosedOn(branch, dateStr) {
+  const hours = branch?.openingHours.find((h) => h.day === weekdayOf(dateStr));
+  return Boolean(hours && hours.isClosed);
+}
+
+/** "11:30 AM – 12:50 PM" for the chosen start time and services. */
+function timeRangeText() {
+  const [h, m] = state.startTime.split(':').map(Number);
+  const end = h * 60 + m + totalDuration();
+  return `${friendlyTime(state.startTime)} – ${friendlyTime(`${Math.floor(end / 60) % 24}:${end % 60}`)}`;
+}
+
+function countText() {
+  const n = state.selectedServiceIds.size;
+  return `${n} ${n === 1 ? 'service' : 'services'}, ${totalDuration()} min`;
+}
+
+function customerIsValid({ name, phone, email }) {
+  return name.length >= 2 && PK_PHONE_RE.test(phone) && (!email || EMAIL_RE.test(email));
+}
+
+function isStepDone(step) {
+  if (step === 1) return Boolean(state.branchId);
+  if (step === 2) return state.selectedServiceIds.size > 0;
+  if (step === 3) return Boolean(state.date) && !isClosedOn(selectedBranch(), state.date);
+  if (step === 4) return Boolean(state.startTime);
+  if (step === 5) return customerIsValid(state.customer);
+  return false;
+}
+
+/** The furthest step that can be shown: the first unfinished one. */
+function furthestStep() {
+  return [1, 2, 3, 4, 5].find((n) => !isStepDone(n)) ?? TOTAL_STEPS;
+}
+
 // --- rendering -------------------------------------------------------
-function renderStepper() {
+const NEXT_LABELS = {
+  1: 'Next: Services',
+  2: 'Next: Date',
+  3: 'Next: Time',
+  4: 'Next: Details',
+  5: 'Review Booking',
+  6: 'Confirm Appointment',
+};
+
+/** Everything that follows a choice: the summary, the steps that can be
+ *  reached, and what the main button says it will do. */
+function refresh() {
+  const furthest = furthestStep();
   qsa('[data-step-index]').forEach((el) => {
     const idx = Number(el.dataset.stepIndex);
-    el.classList.toggle('is-active', idx === state.step);
-    el.classList.toggle('is-done', idx < state.step);
-    if (idx === state.step) el.setAttribute('aria-current', 'step');
+    const isActive = idx === state.step;
+    el.classList.toggle('is-active', isActive);
+    el.classList.toggle('is-done', !isActive && isStepDone(idx));
+    const btn = el.querySelector('button');
+    btn.disabled = isActive || idx > furthest;
+    if (isActive) el.setAttribute('aria-current', 'step');
     else el.removeAttribute('aria-current');
   });
+  if (!state.submitting) {
+    const toReview = state.editing && state.step < 5 && furthest === TOTAL_STEPS;
+    els.nextBtn.textContent = toReview ? 'Back to Review' : NEXT_LABELS[state.step];
+  }
+  els.barSummary.hidden = !state.selectedServiceIds.size || state.step === TOTAL_STEPS;
+  if (state.selectedServiceIds.size) {
+    els.barSummary.innerHTML = `<span>${countText()}</span><strong>${formatPrice(totalPrice(), state.settings.currency)}</strong>`;
+  }
+  renderSummary();
 }
 
 /** `moved` is false on page load, so the page opens at the top as usual. */
@@ -95,8 +172,8 @@ function renderStepPanels(moved) {
   qsa('[data-step-panel]').forEach((el) => {
     el.classList.toggle('is-active', Number(el.dataset.stepPanel) === state.step);
   });
+  els.shell.classList.toggle('is-review', state.step === TOTAL_STEPS);
   els.backBtn.style.visibility = state.step === 1 ? 'hidden' : 'visible';
-  els.nextBtn.textContent = state.step === TOTAL_STEPS ? 'Confirm Appointment' : 'Continue';
   if (!moved) return;
   els.wizard.scrollIntoView({ block: 'start' });
   qs('.step-panel.is-active h2')?.focus({ preventScroll: true });
@@ -105,118 +182,136 @@ function renderStepPanels(moved) {
 function renderBranchList() {
   if (!els.branchList) return;
   els.branchList.innerHTML = state.branches
-    .map((b) => {
-      return `
-      <label class="option-card ${b._id === state.branchId ? 'is-selected' : ''}">
+    .map((b) => `
+      <label class="option-card option-card--branch ${b._id === state.branchId ? 'is-selected' : ''}">
         <input type="radio" name="branch" value="${b._id}" ${b._id === state.branchId ? 'checked' : ''} />
-        <div class="option-card__body">
-          <div class="option-card__title">${escapeHtml(shortBranchName(b.name))}</div>
-          <div class="option-card__sub">${escapeHtml(b.address)}</div>
-          <div class="option-card__sub">${branchTodayText(b)}</div>
-        </div>
-      </label>`;
-    })
+        <span class="option-card__title">${escapeHtml(shortBranchName(b.name))}</span>
+        <span class="option-card__sub option-card__hours">${branchTodayText(b)}</span>
+        <span class="option-card__sub option-card__addr">${escapeHtml(b.address)}</span>
+      </label>`)
     .join('');
 
-  els.branchList.querySelectorAll('input[name="branch"]').forEach((input) => {
-    input.addEventListener('change', () => {
-      state.branchId = input.value;
-      state.date = null;
-      state.startTime = null;
-      els.branchList.querySelectorAll('.option-card').forEach((c) => c.classList.toggle('is-selected', c.contains(input)));
-      renderSummary();
-    });
+  els.branchList.addEventListener('change', (e) => {
+    state.branchId = e.target.value;
+    // Keep the day if the new branch is open then. Free times always differ.
+    if (state.date && isClosedOn(selectedBranch(), state.date)) state.date = null;
+    state.startTime = null;
+    els.branchList.querySelectorAll('.option-card').forEach((c) => c.classList.toggle('is-selected', c.contains(e.target)));
+    refresh();
   });
 }
-
-const CATEGORY_ORDER = ['Hair', 'Beard', 'Shave', 'Skin', 'Packages'];
 
 function renderServiceGroups() {
   if (!els.serviceGroups) return;
-  const settings = state.settings;
-  const categories = CATEGORY_ORDER.filter((c) => state.services.some((s) => s.category === c));
-
-  els.serviceGroups.innerHTML = categories
-    .map((cat) => {
-      const items = state.services.filter((s) => s.category === cat);
-      return `
-      <div class="service-category-group">
-        <h3>${cat}</h3>
+  els.serviceGroups.innerHTML = groupServices(state.services)
+    .map(({ category, items }) => `
+      <div class="pick-group" role="group" aria-label="${escapeHtml(category)}">
+        <h3>${escapeHtml(category)}</h3>
         <div class="option-list">
           ${items
-            .map(
-              (s) => `
-            <label class="option-card ${state.selectedServiceIds.has(s._id) ? 'is-selected' : ''}">
+            .map((s) => `
+            <label class="option-card option-card--service ${state.selectedServiceIds.has(s._id) ? 'is-selected' : ''}">
               <input type="checkbox" name="service" value="${s._id}" ${state.selectedServiceIds.has(s._id) ? 'checked' : ''} />
-              <div class="option-card__body">
-                <div class="option-card__title">${escapeHtml(s.name)}</div>
-                ${s.description ? `<div class="option-card__sub">${escapeHtml(s.description)}</div>` : ''}
-                <div class="option-card__sub">${s.duration} min</div>
-              </div>
-              <div class="option-card__price">${formatPrice(s.price, settings.currency)}</div>
-            </label>`
-            )
+              <span class="option-card__title">${escapeHtml(s.name)}</span>
+              ${s.description ? `<span class="option-card__sub">${escapeHtml(s.description)}</span>` : ''}
+              <span class="option-card__time">${s.duration} min</span>
+              <span class="option-card__price">${formatPrice(s.price, state.settings.currency)}</span>
+            </label>`)
             .join('')}
         </div>
-      </div>`;
-    })
+      </div>`)
     .join('');
 
-  els.serviceGroups.querySelectorAll('input[name="service"]').forEach((input) => {
-    input.addEventListener('change', () => {
-      if (input.checked) state.selectedServiceIds.add(input.value);
-      else state.selectedServiceIds.delete(input.value);
-      state.startTime = null;
-      input.closest('.option-card').classList.toggle('is-selected', input.checked);
-      renderSummary();
-    });
+  els.serviceGroups.addEventListener('change', ({ target }) => {
+    if (target.checked) state.selectedServiceIds.add(target.value);
+    else state.selectedServiceIds.delete(target.value);
+    state.startTime = null;
+    target.closest('.option-card').classList.toggle('is-selected', target.checked);
+    refresh();
   });
 }
 
+/** One continuous calendar from this week to the last bookable day, so every
+ *  possible day is visible without paging between months. */
 function renderDateStep() {
-  if (!els.dateInput) return;
-  const min = todayDateString();
-  const max = addDaysToDateString(min, state.settings?.bookingRules?.maxAdvanceDays ?? 30);
-  els.dateInput.min = min;
-  els.dateInput.max = max;
-  if (state.date) els.dateInput.value = state.date;
-
-  els.dateInput.onchange = () => {
-    state.date = els.dateInput.value;
-    state.startTime = null;
-    checkBranchClosedNote();
-    renderSummary();
-  };
-  checkBranchClosedNote();
-}
-
-function checkBranchClosedNote() {
-  if (!els.dateNote) return;
+  if (!els.dateGrid) return;
   const branch = selectedBranch();
-  if (!branch || !state.date) { els.dateNote.textContent = ''; return; }
-  const [y, m, d] = state.date.split('-').map(Number);
-  const dayIdx = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  const hours = branch.openingHours.find((h) => h.day === dayIdx);
-  if (hours && hours.isClosed) {
-    els.dateNote.textContent = `${branch.name} is closed on this day. Please choose another date.`;
-    els.dateNote.classList.add('badge-error');
-  } else {
-    els.dateNote.textContent = '';
-    els.dateNote.classList.remove('badge-error');
+  const first = todayDateString();
+  const last = lastBookableDate();
+  const monthName = (d, month = 'long') => new Intl.DateTimeFormat('en-GB', { month, timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`));
+  els.dateLead.textContent = `You can book any open day up to ${friendlyDate(last)}.`;
+
+  const blanks = (weekdayOf(first) + 6) % 7; // the week starts on Monday
+  const cells = Array.from({ length: blanks }, () => '<span></span>');
+  for (let d = first; d <= last; d = addDaysToDateString(d, 1)) {
+    const closed = isClosedOn(branch, d);
+    const day = Number(d.slice(8));
+    const note = closed ? 'Closed' : d === first ? 'Today' : day === 1 ? monthName(d, 'short') : '';
+    cells.push(`
+      <label class="day ${closed ? 'is-closed' : ''}">
+        <input type="radio" name="date" value="${d}" aria-label="${friendlyDate(d)}${closed ? ', closed' : ''}" ${d === state.date ? 'checked' : ''} ${closed ? 'disabled' : ''} />
+        <span class="day-box"><span class="day-num">${day}</span><span class="day-note">${note}</span></span>
+      </label>`);
   }
+  const months = monthName(first) === monthName(last) ? monthName(first) : `${monthName(first)} to ${monthName(last)}`;
+  els.dateGrid.innerHTML = `
+    <p class="calendar-months">${months}</p>
+    <div class="calendar" role="radiogroup" aria-label="Date">
+      ${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<span class="calendar-head" aria-hidden="true">${d}</span>`).join('')}
+      ${cells.join('')}
+    </div>`;
 }
 
+function setDate(date) {
+  state.date = date;
+  state.startTime = null;
+  refresh();
+}
+
+/** The nearest open day before or after the chosen one, or null. */
+function nearbyOpenDay(direction) {
+  const first = todayDateString();
+  const last = lastBookableDate();
+  let d = addDaysToDateString(state.date, direction);
+  while (d >= first && d <= last) {
+    if (!isClosedOn(selectedBranch(), d)) return d;
+    d = addDaysToDateString(d, direction);
+  }
+  return null;
+}
+
+function renderDaySwitch() {
+  els.dayLabel.textContent = state.date ? friendlyDate(state.date) : '';
+  els.dayPrev.disabled = !state.date || !nearbyOpenDay(-1);
+  els.dayNext.disabled = !state.date || !nearbyOpenDay(1);
+}
+
+async function switchDay(direction) {
+  const day = nearbyOpenDay(direction);
+  if (!day) return;
+  setDate(day);
+  await loadAvailabilityAndRenderSlots();
+}
+
+function showSlotNote(message, isError = true) {
+  els.slotNote.textContent = message;
+  els.slotNote.classList.toggle('badge-error', isError && Boolean(message));
+}
+
+let slotRequest = 0;
 async function loadAvailabilityAndRenderSlots() {
   if (!els.slotGroups) return;
+  const request = ++slotRequest;
   const branch = selectedBranch();
   const services = selectedServices();
+  renderDaySwitch();
+  showSlotNote('');
   if (!branch || !services.length || !state.date) {
     els.slotGroups.innerHTML = '';
     return;
   }
-
+  els.slotLead.textContent = `${shortBranchName(branch.name)}. Your visit takes ${totalDuration()} min.`;
   els.slotGroups.innerHTML = '<p class="state-msg">Checking available times…</p>';
-  els.slotNote.textContent = '';
 
   try {
     const { data } = await api.get('/availability', {
@@ -224,106 +319,88 @@ async function loadAvailabilityAndRenderSlots() {
       date: state.date,
       services: services.map((s) => s._id).join(','),
     });
+    if (request !== slotRequest) return; // the visitor has moved to another day
     state.availability = data;
 
-    if (data.isClosed) {
+    // A part of the day with nothing free is left out, not shown struck through.
+    const groups = data.isClosed
+      ? []
+      : [
+          ['Morning', data.slots.morning],
+          ['Afternoon', data.slots.afternoon],
+          ['Evening', data.slots.evening],
+        ].filter(([, slots]) => slots.some((s) => s.available));
+
+    if (!groups.length) {
       els.slotGroups.innerHTML = '';
-      els.slotNote.textContent = `${branch.name} is closed on ${friendlyDate(state.date)}. Please choose a different date.`;
-      els.slotNote.classList.add('badge-error');
+      showSlotNote(
+        data.isClosed
+          ? `${shortBranchName(branch.name)} is closed on ${friendlyDate(state.date)}. Please choose another day.`
+          : `No times left on ${friendlyDate(state.date)}. Please choose another day.`
+      );
       return;
     }
 
-    const groups = [
-      ['Morning', data.slots.morning],
-      ['Afternoon', data.slots.afternoon],
-      ['Evening', data.slots.evening],
-    ].filter(([, arr]) => arr.length);
-
-    if (!groups.some(([, arr]) => arr.some((s) => s.available))) {
-      els.slotGroups.innerHTML = '';
-      els.slotNote.textContent = 'Every slot on this date is fully booked. Please try another date.';
-      els.slotNote.classList.add('badge-error');
-      return;
-    }
-
-    els.slotNote.classList.remove('badge-error');
-    els.slotNote.textContent = '';
     els.slotGroups.innerHTML = groups
-      .map(
-        ([label, slots]) => `
-      <div class="slot-group">
+      .map(([label, slots]) => `
+      <div class="slot-group" role="group" aria-label="${label}">
         <h3>${label}</h3>
         <div class="slot-grid">
           ${slots
-            .map(
-              (s) => `<button type="button" class="slot-btn ${s.time === state.startTime ? 'is-selected' : ''}" aria-pressed="${s.time === state.startTime}" data-time="${s.time}" ${s.available ? '' : 'disabled'}>${friendlyTime(s.time)}</button>`
-            )
+            .map((s) => `<button type="button" class="slot-btn ${s.time === state.startTime ? 'is-selected' : ''}" aria-pressed="${s.time === state.startTime}" data-time="${s.time}" ${s.available ? '' : 'disabled'}>${friendlyTime(s.time)}</button>`)
             .join('')}
         </div>
-      </div>`
-      )
+      </div>`)
       .join('');
-
-    els.slotGroups.querySelectorAll('.slot-btn:not(:disabled)').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        state.startTime = btn.dataset.time;
-        els.slotGroups.querySelectorAll('.slot-btn').forEach((b) => {
-          b.classList.toggle('is-selected', b === btn);
-          b.setAttribute('aria-pressed', String(b === btn));
-        });
-        els.slotNote.textContent = '';
-        renderSummary();
-      });
-    });
   } catch (err) {
+    if (request !== slotRequest) return;
     els.slotGroups.innerHTML = '';
-    els.slotNote.textContent = err instanceof ApiRequestError ? err.message : 'We could not load availability. Please try again.';
-    els.slotNote.classList.add('badge-error');
+    showSlotNote(err instanceof ApiRequestError ? err.message : 'We could not load availability. Please try again.');
   }
+}
+
+function chooseSlot(btn) {
+  state.startTime = btn.dataset.time;
+  els.slotGroups.querySelectorAll('.slot-btn').forEach((b) => {
+    b.classList.toggle('is-selected', b === btn);
+    b.setAttribute('aria-pressed', String(b === btn));
+  });
+  showSlotNote('');
+  refresh();
 }
 
 function renderSummary() {
   if (!els.summary) return;
   const branch = selectedBranch();
   const services = selectedServices();
-
-  if (!branch && !services.length) {
-    els.summary.innerHTML = `<h2 class="summary-card__label">Your Appointment</h2><p class="summary-card__empty">Choose a branch and services to see your summary here.</p>`;
-    return;
-  }
-
-  const rows = [];
-  if (branch) rows.push(`<div class="summary-row"><dt>Branch</dt><dd>${escapeHtml(shortBranchName(branch.name))}</dd></div>`);
-  services.forEach((s) => rows.push(`<div class="summary-row"><dt>${escapeHtml(s.name)}</dt><dd>${formatPrice(s.price, state.settings.currency)}</dd></div>`));
-  if (state.date) rows.push(`<div class="summary-row"><dt>Date</dt><dd>${friendlyDate(state.date)}</dd></div>`);
-  if (state.startTime) rows.push(`<div class="summary-row"><dt>Time</dt><dd>${friendlyTime(state.startTime)}</dd></div>`);
-  if (services.length) rows.push(`<div class="summary-row"><dt>Duration</dt><dd>${totalDuration()} min</dd></div>`);
+  const row = (label, value) =>
+    `<div class="summary-row"><dt>${label}</dt><dd${value ? '' : ' class="is-empty"'}>${value || 'Not chosen yet'}</dd></div>`;
 
   els.summary.innerHTML = `
     <h2 class="summary-card__label">Your Appointment</h2>
-    <dl>${rows.join('')}</dl>
+    <dl>
+      ${row('Branch', branch && escapeHtml(shortBranchName(branch.name)))}
+      ${services.length ? services.map((s) => row(escapeHtml(s.name), formatPrice(s.price, state.settings.currency))).join('') : row('Services')}
+      ${row('Date', state.date && friendlyDate(state.date))}
+      ${row('Time', state.startTime && timeRangeText())}
+    </dl>
     ${services.length ? `<div class="summary-total"><span>Total</span><span>${formatPrice(totalPrice(), state.settings.currency)}</span></div>` : ''}
   `;
 }
 
 function renderReview() {
   const branch = selectedBranch();
-  const services = selectedServices();
-  if (els.reviewBranch) els.reviewBranch.textContent = branch ? branch.name : '';
-  if (els.reviewServices) {
-    els.reviewServices.innerHTML = services
-      .map((s) => `<div class="summary-row"><dt>${escapeHtml(s.name)}</dt><dd>${formatPrice(s.price, state.settings.currency)}</dd></div>`)
-      .join('');
-  }
-  if (els.reviewDatetime) {
-    els.reviewDatetime.textContent = state.date && state.startTime ? `${friendlyDate(state.date)} · ${friendlyTime(state.startTime)}` : '';
-  }
-  if (els.reviewCustomer) {
-    els.reviewCustomer.innerHTML = `${escapeHtml(state.customer.name)}<br>${escapeHtml(state.customer.phone)}${state.customer.email ? `<br>${escapeHtml(state.customer.email)}` : ''}`;
-  }
-  if (els.reviewTotal) {
-    els.reviewTotal.textContent = `${formatPrice(totalPrice(), state.settings.currency)} · ${totalDuration()} min`;
-  }
+  els.reviewBranch.innerHTML = branch ? `<strong>${escapeHtml(shortBranchName(branch.name))}</strong><span>${escapeHtml(branch.address)}</span>` : '';
+  els.reviewServices.innerHTML = selectedServices()
+    .map((s) => `<span class="ticket-service"><strong>${escapeHtml(s.name)}</strong><span>${s.duration} min</span><span>${formatPrice(s.price, state.settings.currency)}</span></span>`)
+    .join('');
+  els.reviewDatetime.innerHTML = state.date && state.startTime ? `<span>${friendlyDate(state.date)}</span> <span>${timeRangeText()}</span>` : '';
+  els.reviewCustomer.innerHTML = [state.customer.name, state.customer.phone, state.customer.email, state.notes]
+    .filter(Boolean)
+    .map((text, i) => (i === 0 ? `<strong>${escapeHtml(text)}</strong>` : `<span>${escapeHtml(text)}</span>`))
+    .join('');
+  els.reviewTotal.textContent = formatPrice(totalPrice(), state.settings.currency);
+  els.reviewPolicy.textContent = state.settings.cancellationPolicy || '';
 }
 
 // --- validation --------------------------------------------------------
@@ -342,40 +419,65 @@ function setFieldError(fieldEl, message) {
   }
 }
 
-function validateStep(step) {
-  if (step === 1) {
-    if (!state.branchId) { showInlineNote(els.branchList, 'Please select a branch to continue.'); return false; }
-    return true;
-  }
-  if (step === 2) {
-    if (!state.selectedServiceIds.size) { showInlineNote(els.serviceGroups, 'Please select at least one service.'); return false; }
-    return true;
-  }
-  if (step === 3) {
-    if (!state.date) { showInlineNote(els.dateInput, 'Please choose a date.'); return false; }
-    const branch = selectedBranch();
-    const [y, m, d] = state.date.split('-').map(Number);
-    const dayIdx = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-    const hours = branch?.openingHours.find((h) => h.day === dayIdx);
-    if (hours && hours.isClosed) return false;
-    return true;
-  }
-  if (step === 4) {
-    if (!state.startTime) { els.slotNote.textContent = 'Please select a time to continue.'; els.slotNote.classList.add('badge-error'); return false; }
-    return true;
-  }
-  if (step === 5) {
-    state.customer.name = els.custName.value.trim();
-    state.customer.phone = els.custPhone.value.trim();
-    state.customer.email = els.custEmail.value.trim();
-    state.notes = els.custNotes.value.trim();
+// Shown when a field loses focus and again on Continue.
+const FIELD_CHECKS = [
+  ['custName', (v) => (v.length < 2 ? 'Enter your full name.' : null)],
+  ['custPhone', (v) => (PK_PHONE_RE.test(v) ? null : 'Enter a valid Pakistani mobile number, e.g. 03001234567.')],
+  ['custEmail', (v) => (!v || EMAIL_RE.test(v) ? null : 'Enter a valid email address.')],
+];
 
-    let ok = true;
-    if (state.customer.name.length < 2) { setFieldError(els.custName, 'Enter your full name.'); ok = false; } else setFieldError(els.custName, null);
-    if (!PK_PHONE_RE.test(state.customer.phone)) { setFieldError(els.custPhone, 'Enter a valid Pakistani mobile number, e.g. 03001234567.'); ok = false; } else setFieldError(els.custPhone, null);
-    if (state.customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(state.customer.email)) { setFieldError(els.custEmail, 'Enter a valid email address.'); ok = false; } else setFieldError(els.custEmail, null);
-    if (!ok) qs('.has-error input')?.focus();
-    return ok;
+/** People type numbers with spaces and dashes, so those are not an error. */
+function readCustomer() {
+  state.customer.name = els.custName.value.trim();
+  state.customer.phone = els.custPhone.value.replace(/[\s-]/g, '');
+  state.customer.email = els.custEmail.value.trim();
+  state.notes = els.custNotes.value.trim();
+}
+
+function initDetailFields() {
+  let pressing = false;
+  document.addEventListener('pointerdown', () => { pressing = true; }, true);
+  ['pointerup', 'pointercancel'].forEach((type) => document.addEventListener(type, () => { pressing = false; }, true));
+
+  FIELD_CHECKS.forEach(([key, check]) => {
+    const field = els[key];
+    const value = () => (key === 'custPhone' ? field.value.replace(/[\s-]/g, '') : field.value.trim());
+    const show = () => { if (value()) setFieldError(field, check(value())); };
+    // An error that appears mid-click would move the button from under the
+    // pointer and lose the click, so wait until the press is over.
+    field.addEventListener('blur', () => {
+      if (pressing) document.addEventListener('pointerup', () => setTimeout(show), { once: true });
+      else show();
+    });
+    field.addEventListener('input', () => {
+      if (field.closest('.has-error') && !check(value())) setFieldError(field, null);
+    });
+  });
+  // Enter in a field goes on, as it would in any form.
+  qs('[data-step-panel="5"]').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('input')) {
+      e.preventDefault();
+      handleNext();
+    }
+  });
+}
+
+function validateStep(step) {
+  if (step === 1 && !isStepDone(1)) { showInlineNote(els.branchList, 'Please select a branch to continue.'); return false; }
+  if (step === 2 && !isStepDone(2)) { showInlineNote(els.serviceGroups, 'Please select at least one service.'); return false; }
+  if (step === 3 && !isStepDone(3)) { showInlineNote(els.dateGrid, 'Please choose a date.'); return false; }
+  if (step === 4 && !isStepDone(4)) { showSlotNote('Please select a time to continue.'); els.slotNote.scrollIntoView({ block: 'nearest' }); return false; }
+  if (step === 5) {
+    readCustomer();
+    const values = { custName: state.customer.name, custPhone: state.customer.phone, custEmail: state.customer.email };
+    const errors = FIELD_CHECKS.map(([key, check]) => {
+      const message = check(values[key]);
+      setFieldError(els[key], message);
+      return message;
+    });
+    if (!errors.some(Boolean)) return true;
+    qs('[data-step-panel="5"] .has-error input')?.focus();
+    return false;
   }
   return true;
 }
@@ -390,32 +492,61 @@ function showInlineNote(container, message) {
     container.parentElement.insertBefore(note, container);
   }
   note.textContent = message;
+  note.scrollIntoView({ block: 'nearest' });
   // The note stays until the visitor makes a choice.
   container.addEventListener('change', () => note.remove(), { once: true });
 }
 
 // --- navigation --------------------------------------------------------
-async function goToStep(step, { moved = true } = {}) {
+// Each step is a browser history entry, so the phone's Back button returns to
+// the previous step instead of leaving the page. `depth` counts our entries.
+function historyDepth() { return window.history.state?.depth ?? 0; }
+
+async function goToStep(step, { moved = true, record = true } = {}) {
+  if (state.step === 5) readCustomer();
   state.step = step;
-  renderStepper();
+  if (step === TOTAL_STEPS) state.editing = false;
+  if (moved && record) window.history.pushState({ step, depth: historyDepth() + 1 }, '');
+  else if (record) window.history.replaceState({ step, depth: 0 }, ''); // page load: earlier entries are stale
+
+  if (step === 3) renderDateStep();
+  if (step === 6) renderReview();
+  refresh();
   renderStepPanels(moved);
   if (step === 4) await loadAvailabilityAndRenderSlots();
-  if (step === 6) renderReview();
 }
 
 async function handleNext() {
   if (state.submitting) return;
   if (!validateStep(state.step)) return;
-
-  if (state.step < TOTAL_STEPS) {
-    await goToStep(state.step + 1);
+  hideError();
+  if (state.step === TOTAL_STEPS) {
+    await submitBooking();
     return;
   }
-  await submitBooking();
+  // After a change from the review, skip the steps that are still fine.
+  await goToStep(state.editing ? furthestStep() : state.step + 1);
 }
 
 function handleBack() {
-  if (state.step > 1) goToStep(state.step - 1);
+  hideError();
+  if (historyDepth() > 0) window.history.back();
+  else if (state.step > 1) goToStep(state.step - 1);
+}
+
+/** Jump from the step bar or a Change button on the review. */
+function jumpTo(step) {
+  hideError();
+  if (state.step === 5) readCustomer();
+  if (state.step === TOTAL_STEPS || furthestStep() === TOTAL_STEPS) state.editing = true;
+  goToStep(Math.min(step, furthestStep()));
+}
+
+function handleHistory(e) {
+  const isBooked = els.successScreen.style.display !== 'none';
+  if (isBooked || state.submitting || !e.state?.step) return;
+  if (state.step === 5) readCustomer();
+  goToStep(Math.min(e.state.step, furthestStep()), { record: false });
 }
 
 // --- submission --------------------------------------------------------
@@ -425,6 +556,7 @@ function hideError() {
 function showError(message) {
   if (!els.errorBanner) return;
   els.errorMessage.textContent = message;
+  els.retryBtn.textContent = state.step === TOTAL_STEPS ? 'Try Again' : 'Got It';
   els.errorBanner.style.display = 'flex';
   els.errorBanner.scrollIntoView({ block: 'center' });
 }
@@ -451,7 +583,8 @@ async function submitBooking() {
   } catch (err) {
     if (err instanceof ApiRequestError && err.code === 'SLOT_CONFLICT') {
       state.startTime = null;
-      renderSummary();
+      state.editing = true; // their details are still there, so return to the review after
+      state.submitting = false;
       await goToStep(4);
       showError("That time slot was just taken by another booking. We’ve refreshed the available times below — please choose another.");
       return;
@@ -464,7 +597,7 @@ async function submitBooking() {
   } finally {
     state.submitting = false;
     els.nextBtn.disabled = false;
-    els.nextBtn.textContent = state.step === TOTAL_STEPS ? 'Confirm Appointment' : 'Continue';
+    refresh();
   }
 }
 
@@ -479,8 +612,9 @@ function showSuccess(data, branchName) {
   if (els.stepActions) els.stepActions.style.display = 'none';
   if (els.summary) els.summary.style.display = 'none';
   els.successScreen.style.display = 'block';
+  if (historyDepth() > 0) window.history.go(-historyDepth()); // Back now leaves the page as usual
   els.successNumber.textContent = data.booking.bookingNumber;
-  els.successMeta.textContent = `${branchName || ''} · ${data.dateLabel} · ${friendlyTime(data.booking.startTime)}`;
+  els.successMeta.textContent = `${shortBranchName(branchName || '')}, ${data.dateLabel}, ${friendlyTime(data.booking.startTime)}`;
   // The server builds this link with a stand-in number until a real one is set.
   if (data.whatsappLink && !data.whatsappLink.includes(PLACEHOLDER_WHATSAPP) && els.whatsappCta) {
     els.whatsappCta.href = data.whatsappLink;
@@ -586,7 +720,28 @@ async function init() {
 
   els.nextBtn.addEventListener('click', handleNext);
   els.backBtn.addEventListener('click', handleBack);
-  if (els.retryBtn) els.retryBtn.addEventListener('click', hideError);
+  if (els.retryBtn) {
+    els.retryBtn.addEventListener('click', () => {
+      if (state.step === TOTAL_STEPS) handleNext();
+      else hideError();
+    });
+  }
+  els.stepper.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (btn) jumpTo(Number(btn.closest('[data-step-index]').dataset.stepIndex));
+  });
+  els.wizard.addEventListener('click', (e) => {
+    const change = e.target.closest('[data-goto]');
+    const slot = e.target.closest('.slot-btn');
+    if (change) jumpTo(Number(change.dataset.goto));
+    if (slot) chooseSlot(slot);
+  });
+  els.dateGrid.addEventListener('change', (e) => setDate(e.target.value));
+  els.dayPrev.addEventListener('click', () => switchDay(-1));
+  els.dayNext.addEventListener('click', () => switchDay(1));
+  window.history.scrollRestoration = 'manual'; // each step sets its own scroll position
+  window.addEventListener('popstate', handleHistory);
+  initDetailFields();
   if (els.bookAnother) {
     els.bookAnother.addEventListener('click', () => {
       sessionStorage.removeItem(LAST_BOOKING_KEY);
@@ -642,7 +797,7 @@ async function init() {
   if (preService && state.services.some((s) => s._id === preService)) state.selectedServiceIds.add(preService);
 
   const preDate = params.get('date');
-  const hasPreDate = Boolean(state.branchId && state.selectedServiceIds.size && /^\d{4}-\d{2}-\d{2}$/.test(preDate || '') && preDate >= todayDateString());
+  const hasPreDate = Boolean(state.branchId && state.selectedServiceIds.size && /^\d{4}-\d{2}-\d{2}$/.test(preDate || '') && preDate >= todayDateString() && preDate <= lastBookableDate());
   if (hasPreDate) {
     state.date = preDate;
     state.startTime = params.get('time') || null;
@@ -650,8 +805,6 @@ async function init() {
 
   renderBranchList();
   renderServiceGroups();
-  renderDateStep();
-  renderSummary();
 
   if (!hasPreDate) {
     await goToStep(state.branchId ? 2 : 1, { moved: false });
@@ -661,8 +814,8 @@ async function init() {
   // Drop the time if someone else has booked it since the home page loaded.
   if (state.startTime && !els.slotGroups.querySelector('.slot-btn.is-selected:not(:disabled)')) {
     state.startTime = null;
-    renderSummary();
-    if (!els.slotNote.textContent) els.slotNote.textContent = 'That time is no longer free. Please choose another.';
+    refresh();
+    if (!els.slotNote.textContent) showSlotNote('That time is no longer free. Please choose another.');
   }
 }
 
