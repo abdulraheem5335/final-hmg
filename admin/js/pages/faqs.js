@@ -1,5 +1,6 @@
 import { requireAdmin } from '../admin-common.js';
 import { adminApi, ApiRequestError } from '../admin-api.js';
+import { initDialog, openDialog } from '../dialog.js';
 import { escapeHtml } from '/js/format.js';
 
 let cache = [];
@@ -7,12 +8,12 @@ let cache = [];
 function row(f) {
   return `
     <tr>
-      <td data-label="Order">${f.order}</td>
-      <td data-label="Question">${escapeHtml(f.question)}</td>
+      <td data-label="Question"><strong>${escapeHtml(f.question)}</strong></td>
+      <td data-label="Order" class="num">${f.order}</td>
       <td data-label="Status"><span class="pill pill--${f.isActive ? 'active' : 'inactive'}">${f.isActive ? 'Active' : 'Hidden'}</span></td>
-      <td style="white-space:nowrap;">
-        <button class="btn btn--outline btn--sm" data-edit="${f._id}">Edit</button>
-        <button class="btn btn--danger btn--sm" data-delete="${f._id}">Delete</button>
+      <td class="row-actions">
+        <button type="button" class="btn btn--outline btn--sm" data-edit="${f._id}">Edit</button>
+        <button type="button" class="btn btn--danger btn--sm" data-delete="${f._id}">Delete</button>
       </td>
     </tr>`;
 }
@@ -23,7 +24,7 @@ async function load() {
   try {
     const { data } = await adminApi.get('/faqs', { includeInactive: 'true' });
     cache = data;
-    tbody.innerHTML = data.length ? data.map(row).join('') : '<tr><td colspan="4"><div class="empty-state"><h4>No FAQs yet</h4><p>Add your first frequently asked question.</p></div></td></tr>';
+    tbody.innerHTML = data.length ? data.map(row).join('') : '<tr><td colspan="4"><div class="empty-state"><h3>No FAQs yet</h3><p>Add your first frequently asked question.</p></div></td></tr>';
     tbody.querySelectorAll('[data-edit]').forEach((btn) => btn.addEventListener('click', () => openModal(btn.dataset.edit)));
     tbody.querySelectorAll('[data-delete]').forEach((btn) => btn.addEventListener('click', () => remove(btn.dataset.delete)));
   } catch (err) {
@@ -72,9 +73,9 @@ function openModal(id) {
       fields.active().checked = f.isActive;
     }
   }
-  overlay().classList.add('is-open');
+  openDialog(overlay());
 }
-function closeModal() { overlay().classList.remove('is-open'); }
+function closeModal() { overlay().close(); }
 
 async function save() {
   const errorEl = document.querySelector('[data-form-error]');
@@ -104,8 +105,7 @@ async function save() {
 function wire() {
   document.querySelector('[data-add-faq]').addEventListener('click', () => openModal(null));
   document.querySelector('[data-save-faq]').addEventListener('click', save);
-  document.querySelectorAll('[data-modal-close]').forEach((b) => b.addEventListener('click', closeModal));
-  overlay().addEventListener('click', (e) => { if (e.target === overlay()) closeModal(); });
+  initDialog(overlay());
 }
 
 async function init() {

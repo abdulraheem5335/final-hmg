@@ -2,89 +2,81 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Gallery — HMG Admin</title>
+<meta name="theme-color" content="#38b211" />
 <meta name="robots" content="noindex, nofollow" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/admin.css" />
-<style>
-  .gallery-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:16px; }
-  .gallery-card { background:var(--a-surface); border:1px solid var(--a-line-soft); border-radius:10px; overflow:hidden; }
-  .gallery-card__img { height:150px; background-size:cover; background-position:center; background-color:var(--a-bg); }
-  .gallery-card__body { padding:12px 14px; }
-  .gallery-card__actions { display:flex; gap:6px; margin-top:10px; }
-</style>
 </head>
-<body data-page-title="Gallery">
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
 
 <div class="admin-shell">
   <aside class="sidebar" id="admin-sidebar"></aside>
-  <div class="main">
+  <div class="main" id="admin-main">
     <div class="topbar" id="admin-topbar"></div>
-    <main class="content">
+    <main class="content" id="content" tabindex="-1">
 
-      <div class="panel">
-        <div class="panel__head">
-          <h3>Gallery</h3>
-          <button class="btn btn--primary btn--sm" data-add-image>+ Add Image</button>
-        </div>
-        <div class="panel__body">
-          <div class="filters-row" style="margin-bottom:18px;">
-            <select data-filter-category>
-              <option value="">All Categories</option>
-              <option>Hair</option><option>Fade</option><option>Beard</option><option>Shave</option><option>Interior</option>
-            </select>
-            <label class="field-check"><input type="checkbox" data-include-inactive /> Show hidden</label>
-          </div>
-          <div class="gallery-grid" data-gallery-grid>
-            <p>Loading…</p>
-          </div>
-        </div>
+      <div class="page-head">
+        <h1>Gallery</h1>
+        <button type="button" class="btn btn--primary" data-add-image>Add Image</button>
       </div>
+
+      <div class="filters-row">
+        <select data-filter-category aria-label="Category"><option value="">All Categories</option><option>Hair</option><option>Fade</option><option>Beard</option><option>Shave</option><option>Interior</option></select>
+        <label class="field-check"><input type="checkbox" data-include-inactive /> Show hidden</label>
+      </div>
+
+      <div class="gallery-grid" data-gallery-grid><p>Loading…</p></div>
 
     </main>
   </div>
 </div>
 
-<div class="modal-overlay" data-gallery-modal>
-  <div class="modal">
+<dialog class="modal" data-gallery-modal aria-labelledby="modal-title" autofocus>
+  <div class="modal__box">
     <div class="modal__head">
-      <h3 data-modal-title>Add Image</h3>
-      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+      <h2 id="modal-title" data-modal-title>Add Image</h2>
+      <button type="button" class="icon-btn" data-modal-close aria-label="Close"><svg class="icon" viewBox="0 0 22 22" aria-hidden="true"><path d="m5 5 12 12M17 5 5 17"/></svg></button>
     </div>
     <div class="modal__body">
-      <div class="alert alert--error" data-form-error style="display:none;"></div>
+      <div class="alert alert--error" data-form-error role="alert" style="display:none;"></div>
       <form data-gallery-form>
         <input type="hidden" data-field-id />
         <div class="form-row form-row--1">
           <div class="field">
-            <label>Upload Image</label>
-            <input type="file" data-field-file accept="image/jpeg,image/png,image/webp,image/gif" />
-            <p class="field-hint" data-upload-status style="font-size:0.78rem;color:var(--a-ink-soft);margin-top:4px;">JPEG, PNG, WEBP, or GIF · max 5MB. Uploading fills in the URL below automatically.</p>
+            <label for="f-file">Upload Image</label>
+            <input id="f-file" type="file" data-field-file accept="image/jpeg,image/png,image/webp,image/gif" />
+            <p class="field-hint" data-upload-status>JPEG, PNG, WEBP, or GIF, up to 5 MB. Uploading fills in the URL below automatically.</p>
           </div>
         </div>
         <div class="form-row form-row--1">
-          <div class="field"><label>Image URL</label><input type="text" data-field-url required placeholder="https://…" /><p class="field-error"></p></div>
+          <div class="field"><label for="f-url">Image URL</label><input id="f-url" type="text" data-field-url required placeholder="https://…" /></div>
         </div>
         <div class="form-row form-row--1">
-          <div class="field"><label>Alt Text</label><input type="text" data-field-alt required placeholder="e.g. Skin fade haircut in progress" /><p class="field-error"></p></div>
+          <div class="field"><label for="f-alt">Alt Text</label><input id="f-alt" type="text" data-field-alt required placeholder="e.g. Skin fade haircut in progress" /></div>
         </div>
         <div class="form-row">
-          <div class="field"><label>Category</label>
-            <select data-field-category required>
+          <div class="field"><label for="f-category">Category</label>
+            <select id="f-category" data-field-category required>
               <option>Hair</option><option>Fade</option><option>Beard</option><option>Shave</option><option>Interior</option>
             </select>
           </div>
-          <div class="field"><label>Order</label><input type="number" data-field-order value="0" /></div>
+          <div class="field"><label for="f-order">Order</label><input id="f-order" type="number" data-field-order value="0" /></div>
         </div>
         <label class="field-check"><input type="checkbox" data-field-active checked /> Visible on the public site</label>
       </form>
     </div>
     <div class="modal__foot">
-      <button class="btn btn--outline" data-modal-close>Cancel</button>
-      <button class="btn btn--primary" data-save-image>Save Image</button>
+      <button type="button" class="btn btn--outline" data-modal-close>Cancel</button>
+      <button type="button" class="btn btn--primary" data-save-image>Save Image</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <script type="module" src="js/admin-common.js"></script>
 <script type="module" src="js/pages/gallery.js"></script>

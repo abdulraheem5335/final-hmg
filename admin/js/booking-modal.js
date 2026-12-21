@@ -1,7 +1,10 @@
 import { adminApi, ApiRequestError } from './admin-api.js';
+import { shortBranch } from './admin-common.js';
+import { initDialog, openDialog } from './dialog.js';
 import { formatPrice, friendlyTime, friendlyDate, escapeHtml } from '/js/format.js';
 
 export const STATUS_LABELS = { pending: 'Pending', confirmed: 'Confirmed', completed: 'Completed', cancelled: 'Cancelled', no_show: 'No-show' };
+const SOURCE_LABELS = { website: 'Website', whatsapp: 'WhatsApp', phone: 'Phone', admin: 'Admin' };
 const VALID_TRANSITIONS = {
   pending: ['confirmed', 'cancelled', 'no_show'],
   confirmed: ['completed', 'cancelled', 'no_show'],
@@ -12,61 +15,68 @@ const VALID_TRANSITIONS = {
 
 let currency = 'PKR';
 
+/** A number to tap and call. */
+export function phoneLink(phone) {
+  return `<a href="tel:${String(phone).replace(/[^+\d]/g, '')}">${escapeHtml(phone)}</a>`;
+}
+
 function renderBookingDetail(b) {
   const allowed = VALID_TRANSITIONS[b.status] || [];
   const actionBtn = (status, label, variant = 'outline') =>
-    allowed.includes(status) ? `<button class="btn btn--${variant} btn--sm" data-set-status="${status}">${label}</button>` : '';
+    allowed.includes(status) ? `<button type="button" class="btn btn--${variant}" data-set-status="${status}">${label}</button>` : '';
+
+  const canReschedule = allowed.includes('confirmed') || allowed.includes('completed');
 
   return `
-    <div style="margin-bottom:18px;">
+    <div class="booking-top">
+      <p class="when"><span>${friendlyDate(b.date)}</span> <span>${friendlyTime(b.startTime)} – ${friendlyTime(b.endTime)}</span></p>
       <span class="pill pill--${b.status}">${STATUS_LABELS[b.status]}</span>
     </div>
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; font-size:0.86rem; margin-bottom:20px;">
-      <div><strong>Customer</strong><br>${escapeHtml(b.customer.name)}<br>${escapeHtml(b.customer.phone)}${b.customer.email ? `<br>${escapeHtml(b.customer.email)}` : ''}</div>
-      <div><strong>Branch</strong><br>${b.branch ? escapeHtml(b.branch.name) : '—'}</div>
-      <div><strong>Date &amp; Time</strong><br>${friendlyDate(b.date)}, ${friendlyTime(b.startTime)} – ${friendlyTime(b.endTime)}</div>
-      <div><strong>Source</strong><br>${b.source}</div>
+    <dl class="facts">
+      <div><dt>Customer</dt><dd><strong>${escapeHtml(b.customer.name)}</strong>${phoneLink(b.customer.phone)}${b.customer.email ? `<br>${escapeHtml(b.customer.email)}` : ''}</dd></div>
+      <div><dt>Branch</dt><dd>${b.branch ? escapeHtml(shortBranch(b.branch.name)) : '—'}</dd></div>
+      <div><dt>Booked Through</dt><dd>${SOURCE_LABELS[b.source] || escapeHtml(b.source)}</dd></div>
+    </dl>
+    ${b.notes ? `<div class="note"><h3>Notes</h3><p>${escapeHtml(b.notes)}</p></div>` : ''}
+    ${b.cancelReason ? `<div class="note"><h3>Cancellation Reason</h3><p>${escapeHtml(b.cancelReason)}</p></div>` : ''}
+    <h3>Services</h3>
+    <div class="lines">
+      ${b.services.map((s) => `<div><span>${escapeHtml(s.name)}</span><span>${formatPrice(s.price, currency)}</span></div>`).join('')}
+      <div class="lines__total"><span>Total</span><span>${formatPrice(b.totalPrice, currency)}</span></div>
     </div>
-    <div style="margin-bottom:20px;">
-      <strong style="font-size:0.86rem;">Services</strong>
-      ${b.services.map((s) => `<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--a-line); font-size:0.86rem;"><span>${escapeHtml(s.name)}</span><span>${formatPrice(s.price, currency)}</span></div>`).join('')}
-      <div style="display:flex; justify-content:space-between; padding-top:8px; font-weight:700;"><span>Total</span><span>${formatPrice(b.totalPrice, currency)}</span></div>
-    </div>
-    ${b.notes ? `<div style="margin-bottom:20px; font-size:0.86rem;"><strong>Notes</strong><p style="margin-top:4px;">${escapeHtml(b.notes)}</p></div>` : ''}
-    ${b.cancelReason ? `<div style="margin-bottom:20px; font-size:0.86rem;"><strong>Cancellation reason</strong><p style="margin-top:4px;">${escapeHtml(b.cancelReason)}</p></div>` : ''}
 
-    <div data-action-error class="alert alert--error" style="display:none;"></div>
-
-    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+    <div class="actions">
       ${actionBtn('confirmed', 'Confirm', 'primary')}
       ${actionBtn('completed', 'Mark Completed', 'primary')}
+      ${canReschedule ? '<button type="button" class="btn btn--outline" data-toggle-reschedule aria-expanded="false">Reschedule</button>' : ''}
       ${actionBtn('no_show', 'Mark No-show')}
       ${actionBtn('cancelled', 'Cancel Booking', 'danger')}
-      ${allowed.includes('confirmed') || allowed.includes('completed') ? `<button class="btn btn--outline btn--sm" data-toggle-reschedule>Reschedule</button>` : ''}
     </div>
 
-    <div data-cancel-form style="display:none; margin-bottom:16px;">
+    <div data-cancel-form class="action-form" style="display:none;">
       <div class="field">
-        <label>Reason for cancellation (optional)</label>
-        <textarea data-cancel-reason placeholder="e.g. Customer requested cancellation"></textarea>
+        <label for="f-cancel-reason">Reason for cancellation (optional)</label>
+        <textarea id="f-cancel-reason" data-cancel-reason placeholder="e.g. Customer requested cancellation"></textarea>
       </div>
-      <button class="btn btn--danger btn--sm" data-confirm-cancel style="margin-top:8px;">Confirm Cancellation</button>
+      <button type="button" class="btn btn--danger" data-confirm-cancel>Confirm Cancellation</button>
     </div>
 
-    <div data-reschedule-form style="display:none;">
+    <div data-reschedule-form class="action-form" style="display:none;">
       <div class="form-row">
-        <div class="field"><label>New Date</label><input type="date" data-reschedule-date value="${b.date}" /></div>
-        <div class="field"><label>New Time (24h)</label><input type="time" data-reschedule-time value="${b.startTime}" /></div>
+        <div class="field"><label for="f-new-date">New Date</label><input id="f-new-date" type="date" data-reschedule-date value="${b.date}" /></div>
+        <div class="field"><label for="f-new-time">New Time</label><input id="f-new-time" type="time" data-reschedule-time value="${b.startTime}" /></div>
       </div>
-      <button class="btn btn--primary btn--sm" data-confirm-reschedule>Save New Time</button>
+      <button type="button" class="btn btn--primary" data-confirm-reschedule>Save New Time</button>
     </div>
+
+    <div data-action-error class="alert alert--error" role="alert" style="display:none; margin:20px 0 0;"></div>
   `;
 }
 
 /**
  * Wires up a booking-detail modal that already exists in the page's HTML
- * (an overlay matching `[data-booking-modal]` with `[data-modal-title]`
- * and `[data-modal-body]` inside it - see bookings.html / calendar.html).
+ * (a <dialog> matching `[data-booking-modal]` with `[data-modal-title]`
+ * and `[data-modal-body]` inside it - see index.html / bookings.html / calendar.html).
  *
  * @param {object} opts
  * @param {() => void} [opts.onChange] - called after any successful status/reschedule update, so the host page can refresh its list.
@@ -77,24 +87,21 @@ export function initBookingModal({ onChange, currency: cur } = {}) {
   const overlay = document.querySelector('[data-booking-modal]');
   if (!overlay) return { open: async () => {} };
 
-  document.querySelector('[data-modal-close]').addEventListener('click', close);
-  overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
-
-  function close() {
-    overlay.classList.remove('is-open');
-  }
+  initDialog(overlay);
 
   async function open(id) {
     const body = overlay.querySelector('[data-modal-body]');
     overlay.querySelector('[data-modal-title]').textContent = 'Loading…';
     body.innerHTML = '<p>Loading booking…</p>';
-    overlay.classList.add('is-open');
+    openDialog(overlay);
 
     try {
       const { data: b } = await adminApi.get(`/bookings/${id}`);
       overlay.querySelector('[data-modal-title]').textContent = b.bookingNumber;
       body.innerHTML = renderBookingDetail(b);
       wireActions(b);
+      // The button just pressed is gone after an update, so keep focus in the pop-up.
+      if (!overlay.contains(document.activeElement)) overlay.focus();
     } catch (err) {
       body.innerHTML = `<div class="alert alert--error">${err instanceof ApiRequestError ? err.message : 'Could not load this booking.'}</div>`;
     }
@@ -109,6 +116,7 @@ export function initBookingModal({ onChange, currency: cur } = {}) {
         const status = btn.dataset.setStatus;
         if (status === 'cancelled') {
           overlay.querySelector('[data-cancel-form]').style.display = 'block';
+          overlay.querySelector('[data-cancel-reason]').focus();
           return;
         }
         if (!confirm(`Mark this booking as "${STATUS_LABELS[status]}"?`)) return;
@@ -144,7 +152,10 @@ export function initBookingModal({ onChange, currency: cur } = {}) {
     if (toggleReschedule) {
       toggleReschedule.addEventListener('click', () => {
         const form = overlay.querySelector('[data-reschedule-form]');
-        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        const willOpen = form.style.display === 'none';
+        form.style.display = willOpen ? 'block' : 'none';
+        toggleReschedule.setAttribute('aria-expanded', String(willOpen));
+        if (willOpen) form.querySelector('input').focus();
       });
     }
 
@@ -167,5 +178,5 @@ export function initBookingModal({ onChange, currency: cur } = {}) {
     }
   }
 
-  return { open, close };
+  return { open };
 }

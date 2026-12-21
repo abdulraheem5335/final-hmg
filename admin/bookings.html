@@ -2,68 +2,65 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Bookings — HMG Admin</title>
+<meta name="theme-color" content="#38b211" />
 <meta name="robots" content="noindex, nofollow" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/admin.css" />
 </head>
-<body data-page-title="Bookings">
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
 
 <div class="admin-shell">
   <aside class="sidebar" id="admin-sidebar"></aside>
-  <div class="main">
+  <div class="main" id="admin-main">
     <div class="topbar" id="admin-topbar"></div>
-    <main class="content">
+    <main class="content" id="content" tabindex="-1">
 
-      <div class="panel">
-        <div class="panel__head">
-          <h3>All Bookings</h3>
-        </div>
-        <div class="panel__body" style="padding-bottom:0;">
-          <div class="filters-row" style="margin-bottom:18px;">
-            <input type="text" data-filter-q placeholder="Search name, phone or booking ID…" style="min-width:220px;" />
-            <input type="date" data-filter-date />
-            <select data-filter-branch data-superadmin-only><option value="">All Branches</option></select>
-            <select data-filter-status>
-              <option value="">All Statuses</option>
-              <option value="pending">Pending</option>
-              <option value="confirmed">Confirmed</option>
-              <option value="completed">Completed</option>
-              <option value="cancelled">Cancelled</option>
-              <option value="no_show">No-show</option>
-            </select>
-            <button class="btn btn--outline btn--sm" data-clear-filters>Clear</button>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr><th>Booking ID</th><th>Customer</th><th data-superadmin-only>Branch</th><th>Services</th><th>Date</th><th>Time</th><th class="num">Amount</th><th>Status</th><th></th></tr>
-            </thead>
-            <tbody data-bookings-body>
-              <tr><td colspan="9">Loading…</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="pagination" data-pagination></div>
+      <div class="page-head">
+        <h1>Bookings</h1>
       </div>
+
+      <div class="filters-row">
+        <input type="search" data-filter-q placeholder="Search name, phone or booking ID…" aria-label="Search bookings" />
+        <input type="date" data-filter-date aria-label="Date" />
+        <select data-filter-branch data-superadmin-only aria-label="Branch"><option value="">All Branches</option></select>
+        <select data-filter-status aria-label="Status">
+          <option value="">All Statuses</option>
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+          <option value="no_show">No-show</option>
+        </select>
+        <button type="button" class="btn btn--outline" data-clear-filters>Clear</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Date and Booking ID</th><th>Customer</th><th data-superadmin-only>Branch</th><th>Services</th><th class="num">Amount</th><th>Status</th><td></td></tr></thead>
+          <tbody data-bookings-body><tr><td colspan="7">Loading…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="pagination" data-pagination></div>
 
     </main>
   </div>
 </div>
 
-<!-- Booking detail / status modal -->
-<div class="modal-overlay" data-booking-modal>
-  <div class="modal">
+<dialog class="modal" data-booking-modal aria-labelledby="modal-title" autofocus>
+  <div class="modal__box">
     <div class="modal__head">
-      <h3 data-modal-title>Booking</h3>
-      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+      <h2 id="modal-title" data-modal-title>Booking</h2>
+      <button type="button" class="icon-btn" data-modal-close aria-label="Close"><svg class="icon" viewBox="0 0 22 22" aria-hidden="true"><path d="m5 5 12 12M17 5 5 17"/></svg></button>
     </div>
-    <div class="modal__body" data-modal-body>
-      <!-- populated by JS -->
-    </div>
+    <div class="modal__body" data-modal-body></div>
   </div>
-</div>
+</dialog>
 
 <script type="module" src="js/admin-common.js"></script>
 <script type="module" src="js/pages/bookings.js"></script>

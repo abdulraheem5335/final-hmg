@@ -33,7 +33,7 @@ hmg-by-salman/
 │   ├── login.html, index.html (dashboard home), bookings.html, calendar.html,
 │   │   services.html, branches.html, customers.html, gallery.html, reviews.html,
 │   │   faqs.html, settings.html
-│   ├── css/admin.css      deliberately distinct visual system from the public site
+│   ├── css/admin.css      same look as the public site, set tighter for daily work
 │   └── js/                admin-api.js, admin-common.js (auth guard + shell),
 │                           booking-modal.js (shared detail/status modal),
 │                           pages/*.js (one controller per page)

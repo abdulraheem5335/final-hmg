@@ -18,9 +18,9 @@ function renderHoursRows(hours) {
       (h) => `
     <div class="day-hours-row" data-day-row="${h.day}">
       <span>${DOW[h.day]}</span>
-      <input type="time" data-hour-open value="${h.open}" ${h.isClosed ? 'disabled' : ''} />
-      <input type="time" data-hour-close value="${h.close}" ${h.isClosed ? 'disabled' : ''} />
-      <label class="field-check"><input type="checkbox" data-hour-closed ${h.isClosed ? 'checked' : ''} /></label>
+      <input type="time" aria-label="${DOW[h.day]} opens" data-hour-open value="${h.open}" ${h.isClosed ? 'disabled' : ''} />
+      <input type="time" aria-label="${DOW[h.day]} closes" data-hour-close value="${h.close}" ${h.isClosed ? 'disabled' : ''} />
+      <label class="field-check"><input type="checkbox" data-hour-closed ${h.isClosed ? 'checked' : ''} /> Closed</label>
     </div>`
     )
     .join('');

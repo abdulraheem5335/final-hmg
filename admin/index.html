@@ -2,72 +2,83 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Dashboard — HMG Admin</title>
+<meta name="theme-color" content="#38b211" />
 <meta name="robots" content="noindex, nofollow" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/admin.css" />
 </head>
-<body data-page-title="Dashboard">
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
 
 <div class="admin-shell">
   <aside class="sidebar" id="admin-sidebar"></aside>
-  <div class="main">
+  <div class="main" id="admin-main">
     <div class="topbar" id="admin-topbar"></div>
-    <main class="content">
+    <main class="content" id="content" tabindex="-1">
 
-      <div style="margin-bottom:24px;">
-        <h2 data-greeting>Good morning</h2>
-        <p>Here's what's happening at HMG today.</p>
+      <div class="page-head">
+        <div>
+          <h1 data-greeting>Dashboard</h1>
+          <p data-greeting-note>Here’s what’s happening at HMG today.</p>
+        </div>
       </div>
 
-      <div class="stat-grid" data-stat-grid>
-        <div class="stat-card"><div class="stat-card__label">Today's Bookings</div><div class="skeleton" style="height:34px;width:60px;"></div></div>
-        <div class="stat-card"><div class="stat-card__label">Pending</div><div class="skeleton" style="height:34px;width:60px;"></div></div>
-        <div class="stat-card"><div class="stat-card__label">Confirmed</div><div class="skeleton" style="height:34px;width:60px;"></div></div>
-        <div class="stat-card"><div class="stat-card__label">Today's Revenue</div><div class="skeleton" style="height:34px;width:100px;"></div></div>
+      <div class="today" data-stat-grid>
+        <div class="tally"><span class="skeleton"></span><span>Bookings Today</span></div>
+        <div class="tally"><span class="skeleton"></span><span>Pending</span></div>
+        <div class="tally"><span class="skeleton"></span><span>Confirmed</span></div>
+        <div class="tally"><span class="skeleton"></span><span>Today’s Revenue</span></div>
       </div>
 
       <div class="two-col">
-        <div class="panel">
-          <div class="panel__head">
-            <h3>Today's Bookings</h3>
-            <a href="/admin/bookings.html" class="btn btn--outline btn--sm">View All</a>
+        <section class="block">
+          <div class="block__head">
+            <h2>Today’s Bookings</h2>
+            <a href="/admin/bookings.html" class="link">View All</a>
           </div>
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Time</th><th>Customer</th><th>Services</th><th data-superadmin-only>Branch</th><th>Status</th></tr></thead>
-              <tbody data-today-bookings>
-                <tr><td colspan="5">Loading…</td></tr>
-              </tbody>
+              <thead><tr><th>Time</th><th>Customer</th><th>Services</th><th data-superadmin-only>Branch</th><th>Status</th><td></td></tr></thead>
+              <tbody data-today-bookings><tr><td colspan="6">Loading…</td></tr></tbody>
             </table>
           </div>
-        </div>
+        </section>
 
         <div>
-          <div class="panel">
-            <div class="panel__head"><h3>This Week / Month</h3></div>
-            <div class="panel__body" data-period-stats>
-              <p>Loading…</p>
-            </div>
-          </div>
-          <div class="panel">
-            <div class="panel__head"><h3>Popular Services</h3></div>
-            <div class="panel__body" data-popular-services>
-              <p>Loading…</p>
-            </div>
-          </div>
-          <div class="panel" data-superadmin-only>
-            <div class="panel__head"><h3>Most Active Branch</h3></div>
-            <div class="panel__body" data-active-branch>
-              <p>Loading…</p>
-            </div>
-          </div>
+          <section class="block">
+            <div class="block__head"><h2>Recent Totals</h2></div>
+            <div data-period-stats><p>Loading…</p></div>
+          </section>
+          <section class="block">
+            <div class="block__head"><h2>Popular Services</h2></div>
+            <div data-popular-services><p>Loading…</p></div>
+          </section>
+          <section class="block" data-superadmin-only>
+            <div class="block__head"><h2>Most Active Branch</h2></div>
+            <div data-active-branch><p>Loading…</p></div>
+          </section>
         </div>
       </div>
 
     </main>
   </div>
 </div>
+
+<dialog class="modal" data-booking-modal aria-labelledby="modal-title" autofocus>
+  <div class="modal__box">
+    <div class="modal__head">
+      <h2 id="modal-title" data-modal-title>Booking</h2>
+      <button type="button" class="icon-btn" data-modal-close aria-label="Close"><svg class="icon" viewBox="0 0 22 22" aria-hidden="true"><path d="m5 5 12 12M17 5 5 17"/></svg></button>
+    </div>
+    <div class="modal__body" data-modal-body>
+    </div>
+  </div>
+</dialog>
 
 <script type="module" src="js/admin-common.js"></script>
 <script type="module" src="js/pages/dashboard.js"></script>

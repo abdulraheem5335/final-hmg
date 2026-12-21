@@ -2,64 +2,69 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>FAQs — HMG Admin</title>
+<meta name="theme-color" content="#38b211" />
 <meta name="robots" content="noindex, nofollow" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400..800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/admin.css" />
 </head>
-<body data-page-title="FAQs">
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
 
 <div class="admin-shell">
   <aside class="sidebar" id="admin-sidebar"></aside>
-  <div class="main">
+  <div class="main" id="admin-main">
     <div class="topbar" id="admin-topbar"></div>
-    <main class="content">
+    <main class="content" id="content" tabindex="-1">
 
-      <div class="panel">
-        <div class="panel__head">
-          <h3>FAQs</h3>
-          <button class="btn btn--primary btn--sm" data-add-faq>+ Add FAQ</button>
-        </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead><tr><th>Order</th><th>Question</th><th>Status</th><th></th></tr></thead>
-            <tbody data-faqs-body><tr><td colspan="4">Loading…</td></tr></tbody>
-          </table>
-        </div>
+      <div class="page-head">
+        <h1>FAQs</h1>
+        <button type="button" class="btn btn--primary" data-add-faq>Add FAQ</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Question</th><th class="num">Order</th><th>Status</th><td></td></tr></thead>
+          <tbody data-faqs-body><tr><td colspan="4">Loading…</td></tr></tbody>
+        </table>
       </div>
 
     </main>
   </div>
 </div>
 
-<div class="modal-overlay" data-faq-modal>
-  <div class="modal">
+<dialog class="modal" data-faq-modal aria-labelledby="modal-title" autofocus>
+  <div class="modal__box">
     <div class="modal__head">
-      <h3 data-modal-title>Add FAQ</h3>
-      <button class="modal-close" data-modal-close aria-label="Close">×</button>
+      <h2 id="modal-title" data-modal-title>Add FAQ</h2>
+      <button type="button" class="icon-btn" data-modal-close aria-label="Close"><svg class="icon" viewBox="0 0 22 22" aria-hidden="true"><path d="m5 5 12 12M17 5 5 17"/></svg></button>
     </div>
     <div class="modal__body">
-      <div class="alert alert--error" data-form-error style="display:none;"></div>
+      <div class="alert alert--error" data-form-error role="alert" style="display:none;"></div>
       <form data-faq-form>
         <input type="hidden" data-field-id />
         <div class="form-row form-row--1">
-          <div class="field"><label>Question</label><input type="text" data-field-question required /><p class="field-error"></p></div>
+          <div class="field"><label for="f-question">Question</label><input id="f-question" type="text" data-field-question required /></div>
         </div>
         <div class="form-row form-row--1">
-          <div class="field"><label>Answer</label><textarea data-field-answer required></textarea><p class="field-error"></p></div>
+          <div class="field"><label for="f-answer">Answer</label><textarea id="f-answer" data-field-answer required></textarea></div>
         </div>
         <div class="form-row">
-          <div class="field"><label>Order</label><input type="number" data-field-order value="0" /></div>
-          <div class="field" style="display:flex; align-items:flex-end;"><label class="field-check"><input type="checkbox" data-field-active checked /> Active</label></div>
+          <div class="field"><label for="f-order">Order</label><input id="f-order" type="number" data-field-order value="0" /></div>
+          <div class="field field--end"><label class="field-check"><input type="checkbox" data-field-active checked /> Active</label></div>
         </div>
       </form>
     </div>
     <div class="modal__foot">
-      <button class="btn btn--outline" data-modal-close>Cancel</button>
-      <button class="btn btn--primary" data-save-faq>Save FAQ</button>
+      <button type="button" class="btn btn--outline" data-modal-close>Cancel</button>
+      <button type="button" class="btn btn--primary" data-save-faq>Save FAQ</button>
     </div>
   </div>
-</div>
+</dialog>
 
 <script type="module" src="js/admin-common.js"></script>
 <script type="module" src="js/pages/faqs.js"></script>
