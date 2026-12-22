@@ -4,12 +4,17 @@
    panels of facts. Loaded by every public page; book.html adds booking.css.
 
    Yellow means "available" or "selected" and is not used for anything else.
+   Large green areas are the deep green with white type. The bright brand
+   green is kept for small accents: finished steps, a button on ink.
    ========================================================================== */
 
 :root {
-  --green: #38b211;
-  --ink: #10240c;
-  --white: #ffffff;
+  --green: #38b211;         /* bright brand green, accents only */
+  --deep: #1b5f0a;          /* large green areas; white on it is 7.9:1 */
+  --ink-base: #10240c;
+  --white-base: #ffffff;
+  --ink: var(--ink-base);
+  --white: var(--white-base);
   --pale: #e9f6e3;
   --yellow: #ffd93b;
   --ink-soft: #3c5535;      /* secondary text on white or pale */
@@ -27,6 +32,7 @@
 
   /* Motion: short, and only to show that something was pressed, moved or opened. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --press: 0.97;
   --rise: 8px;
 }
@@ -60,6 +66,15 @@ a { color: inherit; }
 button, select { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; }
 a, button, select, label { touch-action: manipulation; }
+
+/* On deep green, ink and white trade places, so text, rules, outlines and
+   buttons all flip with no extra rules. White panels set inside a deep area
+   switch back. */
+.nav, .hero-copy, .page-head, .closing, .fold.is-open .fold-tab, .summary-card, .ticket {
+  --ink: var(--white-base); --white: var(--ink-base); --ink-soft: #d3e8ca; --pale: #2b7518;
+  color: var(--ink);
+}
+.lookup-panel { --ink: var(--ink-base); --white: var(--white-base); --ink-soft: #3c5535; --pale: #e9f6e3; color: var(--ink); }
 
 ::selection { background: var(--ink); color: var(--white); }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
@@ -118,14 +133,14 @@ h2 { font-size: clamp(2rem, 4.1vw, 3.6rem); max-width: 18ch; }
 .nav {
   position: sticky; top: 0; z-index: 500;
   height: var(--nav-h);
-  background: var(--green);
-  border-bottom: 2px solid var(--ink);
+  background: var(--deep);
+  border-bottom: 2px solid var(--ink-base);
 }
 .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 
 .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
 .brand-logo { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 40px; height: 40px; }
-.brand-logo span { background: var(--white); border-radius: 2px; }
+.brand-logo span { background: var(--white-base); border-radius: 2px; }
 .brand-wordmark { display: flex; flex-direction: column; }
 .brand-title {
   font-size: 1.625rem; line-height: 0.95; letter-spacing: 0.01em;
@@ -190,7 +205,7 @@ html.drawer-open body { overflow: hidden; }
 }
 
 /* Hero ------------------------------------------------------------------- */
-.hero { background: var(--green); }
+.hero { background: var(--deep); }
 .hero-grid {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
   gap: clamp(32px, 5vw, 88px);
@@ -208,7 +223,7 @@ html.drawer-open body { overflow: hidden; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 
 /* The booking starter is cut like a double-edge blade: notched corners and a
-   slot through the middle that shows the green behind it. */
+   slot through the middle that shows the deep green behind it. */
 .blade {
   --nx: 34px; --ny: 16px;
   background: var(--white);
@@ -220,7 +235,7 @@ html.drawer-open body { overflow: hidden; }
 }
 .blade h2 { font-size: 1.875rem; }
 .blade :focus-visible { outline-offset: 2px; }
-.blade-slot { width: 100%; margin: 16px 0 12px; fill: var(--green); }
+.blade-slot { width: 100%; margin: 16px 0 12px; fill: var(--deep); }
 
 .field { margin-top: 14px; }
 .field label, .chips legend { display: block; margin-bottom: 6px; font-size: 0.9375rem; font-weight: 700; }
@@ -278,7 +293,7 @@ html.drawer-open body { overflow: hidden; }
 .fold + .fold { border-left: 2px solid var(--ink); }
 .fold.is-open { flex: 1 1 auto; }
 .fold-tab { flex: 0 0 76px; font: inherit; }
-.fold.is-open .fold-tab { background: var(--green); border-right: 2px solid var(--ink); }
+.fold.is-open .fold-tab { background: var(--deep); border-right: 2px solid var(--ink-base); }
 .fold-tab button {
   width: 100%; height: 100%; padding: 24px 0;
   writing-mode: vertical-rl; transform: rotate(180deg);
@@ -299,7 +314,7 @@ html.drawer-open body { overflow: hidden; }
 .fold-copy h4 { font-size: clamp(1.625rem, 2.5vw, 2.25rem); }
 .fold-copy .btn { margin-top: 18px; }
 /* The only house photo is 165 x 220, so it is shown close to its real size. */
-.fold--small .fold-media { display: grid; place-items: center; padding: 28px; background: var(--green); }
+.fold--small .fold-media { display: grid; place-items: center; padding: 28px; background: var(--deep); }
 .fold--small .fold-media img {
   position: static; width: 240px; height: 320px;
   border: 10px solid var(--white); outline: 2px solid var(--ink);
@@ -375,7 +390,7 @@ figure { margin: 0; }
 @media (max-width: 760px) { .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Inner pages: green heading, then an ink bar that holds the page's control */
-.page-head { background: var(--green); padding-block: clamp(40px, 6vw, 84px) clamp(32px, 4.5vw, 60px); }
+.page-head { background: var(--deep); padding-block: clamp(40px, 6vw, 84px) clamp(32px, 4.5vw, 60px); }
 .page-head h1 { font-size: clamp(2.5rem, 11.2vw, 6.5rem); line-height: 0.98; }
 .page-head p { margin-top: 18px; max-width: 48ch; font-size: 1.1875rem; font-weight: 500; }
 
@@ -484,7 +499,7 @@ a.bar-item:first-child { margin-left: -18px; }
 @media (max-width: 900px) { .faq-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* Closing ---------------------------------------------------------------- */
-.closing { background: var(--green); padding-block: clamp(56px, 8vw, 104px); }
+.closing { background: var(--deep); padding-block: clamp(56px, 8vw, 104px); }
 .closing-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px 48px; align-items: end; }
 .closing h2 { font-size: clamp(2.75rem, 7vw, 6rem); line-height: 0.98; max-width: 10ch; }
 .closing p { margin-bottom: 24px; max-width: 40ch; font-size: 1.1875rem; font-weight: 500; }
@@ -523,9 +538,29 @@ a.bar-item:first-child { margin-left: -18px; }
   .band ul { justify-content: flex-start; }
 }
 
+/* Arrival: the one entrance on the site, once per page load. The headline is
+   pushed up out of its baseline like a blade from its wrapper, the booking
+   blade follows, and the slot is cut through it last. Nothing waits for it. */
+@keyframes hero-rise {
+  from { clip-path: inset(calc(100% + 0.3em) -0.1em -0.3em -0.1em); transform: translateY(0.3em); }
+  to { clip-path: inset(-0.2em -0.1em -0.3em -0.1em); transform: none; }
+}
+@keyframes rise-in { from { opacity: 0; transform: translateY(var(--rise)); } }
+@keyframes blade-in { from { opacity: 0; transform: translateY(calc(var(--rise) * 3)); } }
+@keyframes slot-cut { from { clip-path: inset(0 100% 0 0); } }
+@keyframes fade-in { from { opacity: 0; } }
+/* backwards: the clip lets go when it ends, so tall letters are never cut. */
+.hero h1 { animation: hero-rise 640ms var(--ease-out) backwards; }
+.hero-sub { animation: rise-in 480ms var(--ease-out) 140ms both; }
+.hero-cta { animation: rise-in 480ms var(--ease-out) 220ms both; }
+.blade { animation: blade-in 560ms var(--ease-out) 120ms both; }
+.blade-slot { animation: slot-cut 520ms var(--ease-in-out) 420ms both; }
+
 @media (prefers-reduced-motion: reduce) {
   /* Keep the fades, which explain what changed; drop everything that moves. */
   :root { --press: 1; --rise: 0px; }
+  .hero h1, .blade-slot { animation: none; }
+  .hero-sub, .hero-cta, .blade { animation-name: fade-in; animation-duration: 200ms; }
   .burger span, .faq summary::after { transition: none; }
   .faq::details-content { transition: opacity 160ms ease, content-visibility 160ms allow-discrete; }
 }
