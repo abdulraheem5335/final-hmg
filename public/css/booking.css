@@ -25,7 +25,8 @@
   border: 2px solid var(--rule-on-ink); border-radius: var(--radius); line-height: 1;
 }
 .stepper__item.is-done, .stepper__item.is-active { color: var(--white); }
-.stepper__item.is-done .stepper__num { background: var(--green); border-color: var(--green); color: var(--ink); }
+/* Finished: a bright green outline around a white number, never ink on green. */
+.stepper__item.is-done .stepper__num { border-color: var(--green); color: var(--white); }
 .stepper__item.is-done:not(:last-child)::after { background: var(--green); }
 .stepper__item.is-active .stepper__num { background: var(--yellow); border-color: var(--yellow); color: var(--ink); }
 .bar .stepper__btn:focus-visible { outline-offset: 2px; }
@@ -176,6 +177,7 @@
     var(--nx) 100%, var(--nx) calc(100% - var(--ny)), 0 calc(100% - var(--ny)), 0 var(--ny), var(--nx) var(--ny));
 }
 .summary-card__label { margin-bottom: 14px; font-size: 1.75rem; }
+.summary-card__empty { padding-top: 12px; border-top: 1px solid var(--ink); color: var(--ink-soft); }
 .lookup-result .summary-card__label { font-size: 1.1875rem; font-weight: 700; }
 .summary-row { display: flex; justify-content: space-between; gap: 24px; padding: 11px 0; border-top: 1px solid var(--ink); }
 .summary-row dd { font-weight: 700; text-align: right; overflow-wrap: anywhere; }

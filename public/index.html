@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>HMG by Salman — Premium Men’s Grooming in Sargodha</title>
-<meta name="description" content="Premium haircuts, beard sculpting, shaves and grooming experiences across Sargodha. Book your appointment with HMG by Salman in under two minutes." />
+<meta name="description" content="Premium haircuts, beard sculpting, shaves and grooming experiences across Sargodha. Pick a branch, see its free times and book online." />
 <meta name="theme-color" content="#1b5f0a" />
 <meta name="robots" content="index, follow" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -42,9 +42,8 @@
       </span>
     </a>
     <nav class="nav-links" aria-label="Main">
-      <a href="#story">Our Story</a>
-      <a href="#experience">Experience</a>
       <a href="#services-section">Services</a>
+      <a href="#story">Our Story</a>
       <a href="#gallery-section">Gallery</a>
       <a href="#reviews-section" data-reviews-link hidden>Reviews</a>
       <a href="#branches-section">Branches</a>
@@ -58,14 +57,13 @@
 </header>
 
 <nav class="drawer" id="drawer" aria-label="Menu">
-  <a href="#story" data-drawer-link>Our Story</a>
-  <a href="#experience" data-drawer-link>Experience</a>
   <a href="#services-section" data-drawer-link>Services</a>
+  <a href="#story" data-drawer-link>Our Story</a>
   <a href="#gallery-section" data-drawer-link>Gallery</a>
   <a href="#reviews-section" data-drawer-link data-reviews-link hidden>Reviews</a>
   <a href="#branches-section" data-drawer-link>Branches</a>
   <a href="#faq-section" data-drawer-link>FAQ</a>
-  <a href="book.html" class="btn btn--green">Book Appointment</a>
+  <a href="book.html" class="btn btn--light">Book Appointment</a>
 </nav>
 
 <main id="main">
@@ -75,14 +73,18 @@
       <div class="hero-copy">
         <h1 data-hero-headline>Precision grooming.
 Made for you.</h1>
-        <p class="hero-sub" data-hero-description>Premium haircuts, beard sculpting, shaves and grooming experiences across Sargodha. Multiple locations, one standard.</p>
+        <p class="hero-sub" data-hero-description>Premium haircuts, beard sculpting, shaves and grooming experiences across Sargodha.</p>
+        <!-- The blade beside this is the main way in, so these stay secondary. -->
         <div class="hero-cta">
-          <a href="book.html" class="btn btn--ink">Book Appointment</a>
-          <a href="#services-section" class="btn btn--line">Explore Services</a>
+          <a href="book.html" class="btn btn--line" data-hero-cta-primary>Book an Appointment</a>
+          <a href="#services-section" class="text-link" data-hero-cta-secondary>Explore Services</a>
         </div>
       </div>
 
       <form class="blade" action="book.html" method="get" data-starter aria-labelledby="starterTitle">
+        <svg class="blade-slot" viewBox="0 -1 400 46" aria-hidden="true" focusable="false">
+          <path d="M16 14h58a24 24 0 0 1 44 0h60a24 24 0 0 1 44 0h60a24 24 0 0 1 44 0h58a8 8 0 0 1 0 16h-58a24 24 0 0 1-44 0h-60a24 24 0 0 1-44 0h-60a24 24 0 0 1-44 0h-58a8 8 0 0 1 0-16z"/>
+        </svg>
         <div class="blade-half">
           <h2 id="starterTitle">Find a free time</h2>
           <div class="field">
@@ -94,9 +96,6 @@ Made for you.</h1>
             <select id="startService" name="service" data-start-service><option value="">Loading services…</option></select>
           </div>
         </div>
-        <svg class="blade-slot" viewBox="0 0 400 44" aria-hidden="true" focusable="false">
-          <path d="M8 16h66a24 24 0 0 1 44 0h60a24 24 0 0 1 44 0h60a24 24 0 0 1 44 0h66v12h-66a24 24 0 0 1-44 0h-60a24 24 0 0 1-44 0h-60a24 24 0 0 1-44 0H8z"/>
-        </svg>
         <div class="blade-half">
           <fieldset class="chips chips--days">
             <legend>Day</legend>
@@ -113,11 +112,25 @@ Made for you.</h1>
     </div>
   </section>
 
+  <!-- Facts drawn from the branches and services in home.js. The service
+       types below show only if those can't be loaded. -->
   <div class="band">
-    <ul class="wrap">
-      <li>Haircuts</li><li>Beard Sculpting</li><li>Hot Towel Shaves</li><li>Skin Care</li><li>Grooming</li><li>Precision</li>
+    <ul class="wrap" data-band>
+      <li>Haircuts</li><li>Beard Sculpting</li><li>Hot Towel Shaves</li><li>Skin Care</li><li>Packages</li>
     </ul>
   </div>
+
+  <section class="section section--pale" id="services-section">
+    <div class="wrap">
+      <div class="section-top">
+        <h2>Every service, done exactly right.</h2>
+        <a class="text-link" href="services.html">See All Services and Prices</a>
+      </div>
+      <div class="price-list" data-services-preview>
+        <p class="state-msg">Loading services…</p>
+      </div>
+    </div>
+  </section>
 
   <section class="section" id="story">
     <div class="wrap">
@@ -125,7 +138,7 @@ Made for you.</h1>
         <h2>Not just a haircut.</h2>
         <p>Five things HMG by Salman was built on.</p>
       </div>
-      <div class="folds" data-folds>
+      <div class="folds" id="experience" data-folds>
         <article class="fold fold--small is-open">
           <h3 class="fold-tab"><button type="button" aria-expanded="true" aria-controls="fold1">Where It Started</button></h3>
           <div class="fold-body" id="fold1">
@@ -176,35 +189,14 @@ Made for you.</h1>
                 <p>That’s the only outcome we’re interested in. Book a chair and see it for yourself.</p>
                 <a href="book.html" class="btn btn--ink btn--sm">Book Appointment</a>
               </div>
+              <dl class="facts facts--row">
+                <div><dt>Locations</dt><dd>5 across Sargodha</dd></div>
+                <div><dt>Booking</dt><dd>By appointment</dd></div>
+                <div><dt>Finish</dt><dd>Hot towel, every time</dd></div>
+              </dl>
             </div>
           </div>
         </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="standard" id="experience">
-    <div class="standard-photo"><img src="https://images.pexels.com/photos/9146943/pexels-photo-9146943.jpeg?auto=compress&cs=tinysrgb&w=1600" width="1600" height="1200" loading="lazy" alt="Leather barber chairs facing lit mirrors in a dim room"></div>
-    <div class="standard-copy">
-      <h2><span class="line">A cut is a decision.</span> <span class="line">We treat it like one.</span></h2>
-      <p>HMG by Salman was built on one idea: grooming should be exact, unhurried, and entirely about you. Every fade is measured against your face, not a clock. Every shave ends hot-towel finished.</p>
-      <p>No rush jobs. No guesswork. Just barbers who treat a straight razor the way it deserves to be treated.</p>
-      <dl class="facts">
-        <div><dt>Locations</dt><dd>5 across Sargodha</dd></div>
-        <div><dt>Booking</dt><dd>By appointment</dd></div>
-        <div><dt>Finish</dt><dd>Hot towel, every time</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="section" id="services-section">
-    <div class="wrap">
-      <div class="section-top">
-        <h2>Every service, done exactly right.</h2>
-        <a class="text-link" href="services.html">Open the full services page</a>
-      </div>
-      <div class="price-list" data-services-preview>
-        <p class="state-msg">Loading services…</p>
       </div>
     </div>
   </section>
@@ -236,7 +228,7 @@ Made for you.</h1>
           <h2><span class="line">Five locations.</span> <span class="line">One standard.</span></h2>
           <p>Sargodha, Punjab, Pakistan</p>
         </div>
-        <a class="text-link" href="branches.html">Open the branches page</a>
+        <a class="text-link" href="branches.html">See All Branches</a>
       </div>
       <ul class="directory" data-branches-preview>
         <li class="state-msg">Loading branches…</li>
@@ -255,7 +247,7 @@ Made for you.</h1>
     <div class="wrap closing-grid">
       <h2>Ready when you are.</h2>
       <div>
-        <p>From landing page to appointment request in under two minutes.</p>
+        <p>Choose a branch, your services and a free time. The branch then confirms your request.</p>
         <a href="book.html" class="btn btn--ink">Book an Appointment</a>
       </div>
     </div>
@@ -279,18 +271,19 @@ Made for you.</h1>
       </div>
       <div class="foot-col">
         <h2>Explore</h2>
-        <a href="#story">Our Story</a>
         <a href="services.html">Services</a>
+        <a href="#story">Our Story</a>
         <a href="gallery.html">Gallery</a>
         <a href="#reviews-section" data-reviews-link hidden>Reviews</a>
         <a href="branches.html">Branches</a>
         <a href="#faq-section">FAQ</a>
+        <a href="book.html#lookup">Check a Booking</a>
       </div>
       <div class="foot-col">
         <h2>Visit</h2>
         <p>Open daily</p>
         <p>By appointment</p>
-        <a href="book.html" class="btn btn--green btn--sm">Book Appointment</a>
+        <a href="book.html" class="btn btn--light btn--sm">Book Appointment</a>
       </div>
     </div>
     <div class="foot-bottom">
