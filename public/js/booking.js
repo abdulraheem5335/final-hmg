@@ -376,6 +376,14 @@ function renderSummary() {
   const row = (label, value) =>
     `<div class="summary-row"><dt>${label}</dt><dd${value ? '' : ' class="is-empty"'}>${value || 'Not chosen yet'}</dd></div>`;
 
+  // Before any choice, one line says where to start instead of four blanks.
+  if (!branch && !services.length && !state.date) {
+    els.summary.innerHTML = `
+      <h2 class="summary-card__label">Your Appointment</h2>
+      <p class="summary-card__empty">Choose a branch to begin.</p>`;
+    return;
+  }
+
   els.summary.innerHTML = `
     <h2 class="summary-card__label">Your Appointment</h2>
     <dl>
@@ -755,6 +763,8 @@ async function init() {
       els.lookupToggle.setAttribute('aria-expanded', String(!showing));
       if (!showing) els.lookupNumber.focus();
     });
+    // "Check a Booking" links elsewhere on the site come here as book.html#lookup.
+    if (window.location.hash === '#lookup') els.lookupToggle.click();
   }
   if (els.lookupPanel) {
     els.lookupPanel.addEventListener('submit', (e) => {

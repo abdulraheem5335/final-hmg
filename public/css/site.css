@@ -5,7 +5,8 @@
 
    Yellow means "available" or "selected" and is not used for anything else.
    Large green areas are the deep green with white type. The bright brand
-   green is kept for small accents: finished steps, a button on ink.
+   green is kept for small accents with no text on it, such as the outline of
+   a finished step. Ink text never sits on any green.
    ========================================================================== */
 
 :root {
@@ -113,13 +114,14 @@ h2 { font-size: clamp(2rem, 4.1vw, 3.6rem); max-width: 18ch; }
 .btn:active, .bar-item:active, .chip:active span { transform: scale(var(--press)); }
 .btn--ink { background: var(--ink); color: var(--white); }
 .btn--line { background: transparent; color: var(--ink); }
-.btn--green { background: var(--green); border-color: var(--green); color: var(--ink); }
+/* The bright button on ink (drawer, footer). */
+.btn--light { background: var(--white-base); border-color: var(--white-base); color: var(--ink-base); }
 .btn--sm { min-height: 44px; padding: 9px 18px; font-size: 1rem; }
 .btn--full { width: 100%; }
 @media (hover: hover) and (pointer: fine) {
   .btn--ink:hover { background: var(--white); color: var(--ink); }
   .btn--line:hover { background: var(--ink); color: var(--white); }
-  .btn--green:hover { background: var(--white); border-color: var(--white); }
+  .btn--light:hover { background: transparent; color: var(--white-base); }
 }
 
 .text-link {
@@ -220,10 +222,11 @@ html.drawer-open body { overflow: hidden; }
   white-space: pre-line;
 }
 .hero-sub { margin-top: 26px; max-width: 46ch; font-size: 1.1875rem; font-weight: 500; }
-.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.hero-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 32px; }
 
 /* The booking starter is cut like a double-edge blade: notched corners and a
-   slot through the middle that shows the deep green behind it. */
+   slot that shows the deep green behind it. The slot sits above the heading,
+   away from the fields, so it reads as a cut-out and not as a control. */
 .blade {
   --nx: 34px; --ny: 16px;
   background: var(--white);
@@ -235,7 +238,8 @@ html.drawer-open body { overflow: hidden; }
 }
 .blade h2 { font-size: 1.875rem; }
 .blade :focus-visible { outline-offset: 2px; }
-.blade-slot { width: 100%; margin: 16px 0 12px; fill: var(--deep); }
+.blade-slot { width: 100%; margin: -6px 0 22px; fill: var(--deep); }
+.blade-half + .blade-half { margin-top: 20px; }
 
 .field { margin-top: 14px; }
 .field label, .chips legend { display: block; margin-bottom: 6px; font-size: 0.9375rem; font-weight: 700; }
@@ -273,6 +277,8 @@ html.drawer-open body { overflow: hidden; }
   padding-block: 17px;
   font-weight: 600; line-height: 1.6;
 }
+/* Holds its height while the facts load, so nothing below it moves. */
+.band ul[data-band]:not(.is-ready) { visibility: hidden; }
 
 /* Sections --------------------------------------------------------------- */
 .section { padding-block: clamp(64px, 9vw, 128px); }
@@ -287,7 +293,10 @@ html.drawer-open body { overflow: hidden; }
 .section--ink .state-msg { color: var(--on-ink-soft); }
 
 /* Story: a five-part leaflet, one fold open at a time -------------------- */
-.folds { display: flex; border: 2px solid var(--ink); height: 640px; overflow: hidden; }
+/* The height is fixed because the sideways tabs need one (left open, they size
+   themselves to the window). It is in rem, so a larger text setting grows the
+   leaflet along with its text instead of cutting the text off. */
+.folds { display: flex; border: 2px solid var(--ink); height: 40rem; overflow: hidden; }
 .fold { display: flex; flex: 0 0 76px; min-width: 0; background: var(--white); }
 .fold:nth-child(even) { background: var(--pale); }
 .fold + .fold { border-left: 2px solid var(--ink); }
@@ -313,6 +322,10 @@ html.drawer-open body { overflow: hidden; }
 }
 .fold-copy h4 { font-size: clamp(1.625rem, 2.5vw, 2.25rem); }
 .fold-copy .btn { margin-top: 18px; }
+/* The house facts, as one row across the bottom of The Promise. */
+.facts.facts--row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin-top: 4px; }
+.facts.facts--row div { display: block; padding: 12px 0 0; border-bottom: 0; }
+.facts.facts--row dt { font-size: 0.9375rem; }
 /* The only house photo is 165 x 220, so it is shown close to its real size. */
 .fold--small .fold-media { display: grid; place-items: center; padding: 28px; background: var(--deep); }
 .fold--small .fold-media img {
@@ -335,22 +348,14 @@ html.drawer-open body { overflow: hidden; }
   .fold--small .fold-media img { width: 186px; height: 248px; }
 }
 
-/* The standard ----------------------------------------------------------- */
-.standard { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); background: var(--pale); }
-.standard-photo { position: relative; min-height: 420px; }
-.standard-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.standard-copy { padding: clamp(56px, 8vw, 120px) max(var(--gutter), calc((100vw - 1360px) / 2 + var(--gutter))) clamp(56px, 8vw, 120px) clamp(28px, 5vw, 80px); }
-.standard-copy h2 { margin-bottom: 28px; max-width: none; }
-.standard-copy > p { max-width: 58ch; }
-.standard-copy > p + p { margin-top: 16px; }
+/* Facts: label and value pairs (story, branches page) ------------------- */
 .facts { margin-top: 40px; border-top: 2px solid var(--ink); }
 .facts div { display: grid; grid-template-columns: 130px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
 .facts dt { color: var(--ink-soft); }
 .facts dd { font-weight: 700; }
-@media (max-width: 900px) {
-  .standard { grid-template-columns: minmax(0, 1fr); }
-  .standard-photo { min-height: 0; aspect-ratio: 4 / 3; }
-  .standard-copy { padding: 48px var(--gutter) 64px; }
+@media (max-width: 560px) {
+  .facts.facts--row { grid-template-columns: minmax(0, 1fr); }
+  .facts.facts--row div { display: grid; grid-template-columns: 110px 1fr; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
 }
 
 /* Price list ------------------------------------------------------------- */
@@ -463,10 +468,16 @@ a.bar-item:first-child { margin-left: -18px; }
 .branch h3 { font-size: 1.625rem; line-height: 1.15; }
 .branch-hours { margin-top: 4px; }
 .branch-addr { color: var(--ink-soft); max-width: 44ch; }
-.branch-actions { display: flex; justify-content: flex-end; gap: 8px; }
+/* Fixed columns, so the buttons line up from row to row even when a branch has no phone. */
+.branch-actions { display: grid; grid-template-columns: minmax(0, 1fr) 76px 124px; gap: 8px; }
+.branch-actions .btn { padding-inline: 12px; }
+.branch-actions .act-dir { grid-column: 1; justify-self: end; }
+.branch-actions .act-call { grid-column: 2; }
+.branch-actions .act-book { grid-column: 3; }
 @media (max-width: 1040px) {
   .branch { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .branch-actions { grid-column: 1 / -1; justify-content: flex-start; margin-top: 8px; }
+  .branch-actions { grid-column: 1 / -1; display: flex; justify-content: flex-start; margin-top: 8px; }
+  .branch-actions .btn { padding-inline: 18px; }
 }
 @media (max-width: 640px) {
   .branch { grid-template-columns: minmax(0, 1fr); }

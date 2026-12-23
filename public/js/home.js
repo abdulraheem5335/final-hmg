@@ -3,7 +3,7 @@
 
 import { api } from './api.js';
 import { getSettings, shortBranchName, groupServices, serviceListHtml, branchTodayText, branchActionsHtml, shotHtml } from './main.js';
-import { friendlyTime, friendlyDate, todayDateString, addDaysToDateString, escapeHtml } from './format.js';
+import { friendlyTime, friendlyDate, todayDateString, addDaysToDateString, escapeHtml, formatPrice } from './format.js';
 
 // The seeded reviews are demo text, not real customers. Switch this on once
 // real reviews have been added and approved in the admin.
@@ -119,6 +119,24 @@ function initFolds() {
 }
 
 /* API-driven sections ----------------------------------------------------- */
+/** The ink band under the hero: facts worked out from the live branches and
+ *  services, never typed in. Until they load the band keeps its height but
+ *  stays blank; if they can't load, the service types in the HTML show. */
+function renderBand(services, branches, currency) {
+  const el = $('[data-band]');
+  if (!el) return;
+  const facts = [];
+  if (branches?.length) facts.push(`${branches.length} ${branches.length === 1 ? 'branch' : 'branches'} in Sargodha`);
+  if (services?.length) facts.push(`Services from ${formatPrice(Math.min(...services.map((s) => s.price)), currency)}`);
+  const closes = (branches || []).filter((b) => b.today && !b.today.isClosed).map((b) => b.today.close).sort();
+  if (closes.length) facts.push(`Open today until ${friendlyTime(closes.at(-1))}`);
+  if (facts.length) {
+    facts.push('Book online, no account needed');
+    el.innerHTML = facts.map((f) => `<li>${escapeHtml(f)}</li>`).join('');
+  }
+  el.classList.add('is-ready');
+}
+
 function renderServices(services, currency) {
   const el = $('[data-services-preview]');
   if (!services.length) {
@@ -206,6 +224,8 @@ async function renderServicesAndBranches() {
 
   if (branchesRes) renderBranches(branchesRes.data);
   else $('[data-branches-preview]').innerHTML = '<li class="state-msg">We couldn’t load branches right now.</li>';
+
+  renderBand(servicesRes?.data, branchesRes?.data, settings.currency);
 
   if (servicesRes?.data.length && branchesRes?.data.length) await initStarter(branchesRes.data, servicesRes.data);
   else starterUnavailable();

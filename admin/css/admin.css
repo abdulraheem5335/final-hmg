@@ -235,8 +235,10 @@ svg { display: block; flex: none; }
 
 /* Status labels: the darker the label, the more it needs someone -------------- */
 .pill { display: inline-block; padding: 2px 9px; border: 2px solid transparent; border-radius: var(--radius); font-size: 0.875rem; font-weight: 700; line-height: 1.4; white-space: nowrap; }
-.pill--pending { background: var(--ink); color: var(--white); }
-.pill--confirmed { background: var(--green); }
+/* Pending is the one that needs staff. A dashed edge (not yet settled) keeps it
+   apart from the solid buttons beside it; ink text never sits on green. */
+.pill--pending { border-style: dashed; border-color: var(--ink); }
+.pill--confirmed { background: var(--deep); color: var(--white-base); }
 .pill--completed, .pill--active { background: var(--pale); }
 .pill--cancelled { border-color: var(--danger); color: var(--danger); }
 .pill--no_show { background: var(--danger-pale); color: var(--danger); }
@@ -331,7 +333,7 @@ input[type='file'] { width: 100%; padding: 9px; border: 2px dashed var(--ink); b
 .week-col { min-height: 260px; border-bottom: 2px solid var(--ink); }
 .week-col + .week-col { border-left: 1px solid var(--rule); }
 .week-col__head { padding: 8px; border-bottom: 1px solid var(--ink); font-size: 1rem; text-align: center; }
-.week-col__head.is-today { background: var(--green); }
+.week-col__head.is-today { background: var(--deep); color: var(--white-base); }
 .week-col__body { display: flex; flex-direction: column; gap: 6px; padding: 8px 6px 12px; }
 .week-col__body > p { padding-block: 8px; color: var(--ink-soft); font-size: 0.9375rem; text-align: center; }
 .cal-booking-chip { display: block; width: 100%; padding: 8px; border: 1px solid var(--ink); border-radius: var(--radius); font-size: 0.9375rem; line-height: 1.35; text-align: left; overflow-wrap: anywhere; transition: transform 160ms var(--ease-out); }
@@ -348,7 +350,7 @@ input[type='file'] { width: 100%; padding: 9px; border: 2px dashed var(--ink); b
 .month-cell.is-out { border-color: transparent; background: var(--pale); color: #5a6e54; }
 .month-cell.is-today { border-color: var(--ink); }
 .month-cell .today-word { font-size: 0.875rem; font-weight: 600; }
-.month-cell .count { padding: 1px 8px; background: var(--green); border-radius: var(--radius); color: var(--ink); font-size: 0.9375rem; font-weight: 700; }
+.month-cell .count { padding: 1px 8px; background: var(--deep); border-radius: var(--radius); color: var(--white-base); font-size: 0.9375rem; font-weight: 700; }
 @media (hover: hover) and (pointer: fine) { .month-cell:hover { border-color: var(--ink); } }
 
 @container (max-width: 860px) {

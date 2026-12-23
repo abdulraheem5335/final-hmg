@@ -34,13 +34,6 @@ function initNav() {
       a.addEventListener('click', () => setOpen(false))
     );
   }
-
-  const nav = document.getElementById('siteNav');
-  if (nav) {
-    const onScroll = () => { nav.classList.toggle('scrolled', window.scrollY > 40); };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-  }
 }
 
 /* ============================================================
@@ -85,6 +78,11 @@ async function hydrateFooterAndSettings() {
   });
   document.querySelectorAll('[data-hero-description]').forEach((el) => {
     if (settings.content?.hero?.description) el.textContent = settings.content.hero.description;
+  });
+  // Button labels set in the admin (Settings, Hero).
+  const heroLabels = { '[data-hero-cta-primary]': settings.content?.hero?.ctaPrimaryLabel, '[data-hero-cta-secondary]': settings.content?.hero?.ctaSecondaryLabel };
+  Object.entries(heroLabels).forEach(([selector, label]) => {
+    if (label) document.querySelectorAll(selector).forEach((el) => { el.textContent = label; });
   });
   return settings;
 }
@@ -140,9 +138,9 @@ export function branchTodayText(b) {
 export function branchActionsHtml(b) {
   const name = escapeHtml(shortBranchName(b.name));
   return `
-    ${b.googleMapsUrl ? `<a class="btn btn--line btn--sm" href="${escapeHtml(b.googleMapsUrl)}" target="_blank" rel="noopener" aria-label="Directions to ${name}">Directions</a>` : ''}
-    ${b.phone ? `<a class="btn btn--line btn--sm" href="tel:${escapeHtml(b.phone)}" aria-label="Call ${name}">Call</a>` : ''}
-    <a class="btn btn--ink btn--sm" href="book.html?branch=${encodeURIComponent(b._id)}" aria-label="Book Here, ${name}">Book Here</a>`;
+    ${b.googleMapsUrl ? `<a class="btn btn--line btn--sm act-dir" href="${escapeHtml(b.googleMapsUrl)}" target="_blank" rel="noopener" aria-label="Directions to ${name}">Directions</a>` : ''}
+    ${b.phone ? `<a class="btn btn--line btn--sm act-call" href="tel:${escapeHtml(b.phone)}" aria-label="Call ${name}">Call</a>` : ''}
+    <a class="btn btn--ink btn--sm act-book" href="book.html?branch=${encodeURIComponent(b._id)}" aria-label="Book Here, ${name}">Book Here</a>`;
 }
 
 export function shotHtml(img) {
